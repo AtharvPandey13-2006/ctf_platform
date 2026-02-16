@@ -1,0 +1,2024 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CTF hunt | Admin Security Panel</title>
+  <link rel="stylesheet" href="assets/styles/main.css"/>
+  <link rel="stylesheet" href="assets/styles/enhancements.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Botpress Chatbot -->
+  <script src="https://cdn.botpress.cloud/webchat/v3.5/inject.js" defer></script>
+  <script src="https://files.bpcontent.cloud/2025/08/13/11/20250813112227-QIW4MWU0.js" defer></script>
+  <style>
+    .admin-header {
+      background: linear-gradient(135deg, #00e5ff, #7a00ff);
+      color: #ffffff;
+      padding: var(--space-xl);
+      margin: calc(-1 * var(--space-2xl)) calc(-1 * var(--space-3xl)) var(--space-2xl);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      box-shadow: 0 10px 30px rgba(0, 229, 255, 0.18);
+    }
+
+    .admin-header h1 {
+      margin: 0 0 var(--space-xs) 0;
+      color: #000000;
+      font-weight: 800;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .admin-header p {
+      color: #000000;
+      margin: 0;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-2xl);
+    }
+
+    .admin-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .admin-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #00e5ff;
+    }
+
+    .admin-stat-value {
+      font-size: var(--font-size-3xl);
+      font-weight: 800;
+      background: linear-gradient(135deg, #00e5ff, #7a00ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: var(--space-sm);
+      text-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+    }
+
+    .admin-stat-label {
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .security-alert {
+      background: var(--danger);
+      color: white;
+      padding: var(--space-lg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .security-alert.warning {
+      background: var(--warning);
+    }
+
+    .security-alert.success {
+      background: var(--success);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-2xl);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .admin-tab {
+      padding: var(--space-md) var(--space-xl);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all var(--transition-fast);
+    }
+
+    .admin-tab.active {
+      color: #00e5ff;
+      border-bottom-color: #00e5ff;
+      background: rgba(0, 229, 255, 0.06);
+      box-shadow: inset 0 -6px 20px rgba(122, 0, 255, 0.08);
+    }
+
+    .admin-tab:hover {
+      color: #ffffff;
+      background: rgba(122, 0, 255, 0.08);
+    }
+
+    .admin-tab-content {
+      display: none;
+    }
+
+    .admin-tab-content.active {
+      display: block;
+    }
+
+    .security-log {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: var(--font-size-sm);
+    }
+
+    .security-log-entry {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      gap: var(--space-md);
+    }
+
+    .security-log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-timestamp {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .log-level {
+      flex-shrink: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: var(--font-size-xs);
+    }
+
+    .log-level.error {
+      background: var(--danger);
+      color: white;
+    }
+
+    .log-level.warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .log-level.info {
+      background: var(--info);
+      color: white;
+    }
+
+    .log-level.success {
+      background: var(--success);
+      color: white;
+    }
+
+    .user-action-buttons {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .user-action-buttons .button {
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--font-size-xs);
+    }
+
+    .challenge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+    }
+
+    .challenge-status.active {
+      background: var(--success);
+      color: white;
+    }
+
+    .challenge-status.disabled {
+      background: var(--text-muted);
+      color: white;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-xl);
+    }
+
+    .monitoring-chart {
+      height: 200px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo">🛡️</div>
+        <h1>Admin Panel</h1>
+      </div>
+    </div>
+
+    <div class="sidebar-content">
+      <nav class="nav">
+        <a href="#dashboard" class="nav-item admin-nav-item" data-tab="dashboard" aria-current="page" onclick="event.preventDefault(); switchTab('dashboard')">
+          <span class="nav-icon">📊</span>
+          Dashboard
+          <span class="badge live">Live</span>
+        </a>
+        <a href="#users" class="nav-item admin-nav-item" data-tab="users" onclick="event.preventDefault(); switchTab('users')">
+          <span class="nav-icon">👥</span>
+          User Management
+        </a>
+        <a href="#security" class="nav-item admin-nav-item" data-tab="security" onclick="event.preventDefault(); switchTab('security')">
+          <span class="nav-icon">🔒</span>
+          Security Monitor
+        </a>
+        <a href="#challenges" class="nav-item admin-nav-item" data-tab="challenges" onclick="event.preventDefault(); switchTab('challenges')">
+          <span class="nav-icon">🧩</span>
+          Challenge Control
+        </a>
+        <a href="#system" class="nav-item admin-nav-item" data-tab="system" onclick="event.preventDefault(); switchTab('system')">
+          <span class="nav-icon">⚙️</span>
+          System Settings
+        </a>
+        <a href="#logs" class="nav-item admin-nav-item" data-tab="logs" onclick="event.preventDefault(); switchTab('logs')">
+          <span class="nav-icon">📋</span>
+          Activity Logs
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <a class="button secondary" href="index.html">🏠 Back to CTF</a>
+      <button class="button danger mt-md" onclick="adminSignOut()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="admin-header">
+      <h1>🛡️ Security Administration Panel</h1>
+      <p>Welcome, <span id="admin-name">Administrator</span> | Last login: <span id="last-login">Today 08:30 AM</span></p>
+    </div>
+
+    <!-- Security Alerts -->
+    <div id="security-alerts"></div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard-tab" class="admin-tab-content active">
+      <h2 class="mb-xl">📊 System Overview</h2>
+      
+      <div class="admin-stats">
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="total-users">0</div>
+          <div class="admin-stat-label">Total Users</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="active-sessions">0</div>
+          <div class="admin-stat-label">Active Sessions</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="total-challenges">0</div>
+          <div class="admin-stat-label">Total Challenges</div>
+        </div>
+        <div class="admin-stat-card">
+          <div class="admin-stat-value" id="security-threats">0</div>
+          <div class="admin-stat-label">Security Threats</div>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="card">
+          <h3 class="mb-lg">📈 User Activity</h3>
+          <div class="monitoring-chart">
+            📊 Real-time user activity chart<br>
+            <small>Chart integration pending</small>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 class="mb-lg">🚨 Recent Security Events</h3>
+          <div class="security-log" id="recent-security-events">
+            <div class="security-log-entry">
+              <span class="log-timestamp">12:45</span>
+              <span class="log-level info">INFO</span>
+              <span>Admin panel accessed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div id="users-tab" class="admin-tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+        <h2>👥 User Management</h2>
+        <div>
+          <button class="button secondary" onclick="refreshUsers()">🔄 Refresh</button>
+          <button class="button" onclick="exportUsers()">📊 Export</button>
+        </div>
+      </div>
+
+      <div class="card mb-xl">
+        <h3 class="mb-lg">🔍 Search & Filter</h3>
+        <div class="grid grid-3">
+          <div class="form-group">
+            <label class="form-label" for="user-search">Search Users</label>
+            <input id="user-search" class="form-input" placeholder="Username or email..." onkeyup="filterUsers()"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-status-filter">Status</label>
+            <select id="user-status-filter" class="form-select" onchange="filterUsers()">
+              <option value="">All Users</option>
+              <option value="active">Active</option>
+              <option value="banned">Banned</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="user-role-filter">Role</label>
+            <select id="user-role-filter" class="form-select" onchange="filterUsers()">
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="user">User</option>
+              <option value="moderator">Moderator</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="table" id="users-table">
+          <thead>
+            <tr>
+              <th>👤 User</th>
+              <th>📧 Email</th>
+              <th>🏅 Rank</th>
+              <th>💎 Score</th>
+              <th>🕒 Last Active</th>
+              <th>🔧 Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <!-- Users will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Security Tab -->
+    <div id="security-tab" class="admin-tab-content">
+      <h2 class="mb-xl">🔒 Security Monitoring</h2>
+
+      <div class="admin-grid mb-xl">
+        <div class="card">
+          <h3 class="mb-lg">🚨 Threat Detection</h3>
+          <div class="form-group">
+            <label class="form-label">IP Blocking</label>
+            <input class="form-input" placeholder="Enter IP address to block..." id="block-ip-input"/>
+            <button class="button danger mt-md" onclick="blockIP()">🚫 Block IP</button>
+          </div>
+          <div class="mt-xl">
+            <h4>🛡️ Active Blocks</h4>
+            <div id="blocked-ips-list" class="mt-md">
+              <!-- Blocked IPs will appear here -->
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-lg">⚡ Rate Limiting</h3>
+          <div class="form-group">
+            <label class="form-label">Login Attempts Limit</label>
+            <input type="number" class="form-input" value="5" id="login-limit"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Requests per Minute</label>
+            <input type="number" class="form-input" value="60" id="api-limit"/>
+          </div>
+          <button class="button" onclick="updateSecuritySettings()">💾 Update Limits</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="mb-lg">📊 Security Analytics</h3>
+        <div class="monitoring-chart">
+          📈 Security event timeline<br>
+          <small>Failed login attempts, blocked IPs, suspicious activity</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Challenges Tab -->
+    <div id="challenges-tab" class="admin-tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+        <h2>🧩 Challenge Administration</h2>
+        <button class="button" onclick="addNewChallenge()">➕ Add Challenge</button>
+      </div>
+
+      <div class="grid" id="admin-challenges-container">
+        <!-- Challenges will be loaded here -->
+      </div>
+    </div>
+
+    <!-- System Tab -->
+    <div id="system-tab" class="admin-tab-content">
+      <h2 class="mb-xl">⚙️ System Configuration</h2>
+
+      <div class="admin-grid">
+        <div class="card">
+          <h3 class="mb-lg">🎛️ Competition Settings</h3>
+          <div class="form-group">
+            <label class="form-label">Competition Status</label>
+            <select class="form-select" id="competition-status">
+              <option value="active">🟢 Active</option>
+              <option value="paused">🟡 Paused</option>
+              <option value="ended">🔴 Ended</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Participants</label>
+            <input type="number" class="form-input" value="1000" id="max-participants"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Competition End Time</label>
+            <input type="datetime-local" class="form-input" id="end-time"/>
+          </div>
+          <button class="button" onclick="updateCompetitionSettings()">💾 Save Settings</button>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-lg">🔧 System Maintenance</h3>
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <button class="button secondary" onclick="clearCache()">🧹 Clear Cache</button>
+            <button class="button secondary" onclick="backupDatabase()">💾 Backup Database</button>
+            <button class="button warning" onclick="restartServer()">🔄 Restart Server</button>
+            <button class="button danger" onclick="maintenanceMode()">🚧 Maintenance Mode</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div id="logs-tab" class="admin-tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+        <h2>📋 Activity Logs</h2>
+        <div>
+          <select class="form-select" id="log-level-filter" onchange="filterLogs()">
+            <option value="">All Levels</option>
+            <option value="error">Errors Only</option>
+            <option value="warning">Warnings</option>
+            <option value="info">Info</option>
+          </select>
+          <button class="button secondary ml-md" onclick="refreshLogs()">🔄 Refresh</button>
+          <button class="button" onclick="exportLogs()">📊 Export</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="security-log" id="admin-activity-logs" style="max-height: 500px;">
+          <!-- Logs will be populated here -->
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer text-muted text-center">
+      🛡️ Admin Panel v2.0 | Secure Administration Interface
+    </footer>
+  </main>
+</div>
+
+<!-- Admin Authentication Modal (Hidden by default) -->
+<div id="admin-auth-modal" style="display: none;">
+</div>
+
+<script>
+// Admin Panel Functionality
+let currentUsers = [];
+let currentChallenges = [];
+let securityLogs = [];
+
+// Admin Authentication
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("Admin panel initializing...");
+  
+  // Check admin authentication first
+  const adminAuth = localStorage.getItem("adminAuthenticated");
+  const email = localStorage.getItem("email");
+  
+  // Allow access if either adminAuthenticated is set OR if user is logged in
+  if (adminAuth !== "true" && !email) {
+    showToast("Please login through the main login page as administrator", "error");
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 2000);
+    return;
+  } else {
+    hideAdminAuthModal();
+    initializeAdminPanel();
+  }
+});
+
+function showAdminAuthModal() {
+  // Modal no longer needed - redirect to login
+}
+
+function hideAdminAuthModal() {
+  // Modal no longer needed
+}
+
+function initializeAdminPanel() {
+  console.log("Initializing admin panel...");
+  
+  // Initialize navigation
+  initializeNavigation();
+  
+  // Load initial data
+  loadDashboardStats();
+  loadUsers();
+  loadChallenges();
+  loadSecurityLogs();
+  
+  // Start real-time updates
+  startRealTimeUpdates();
+  
+  // Set admin name
+  const adminName = localStorage.getItem("username") || "Administrator";
+  document.querySelector("#admin-name").textContent = adminName;
+  
+  // Set last login time
+  document.querySelector("#last-login").textContent = new Date().toLocaleString();
+  
+  // Add security alert
+  addSecurityAlert("🛡️ Admin panel accessed successfully", "success");
+}
+
+function initializeNavigation() {
+  // Navigation now uses inline onclick handlers
+  console.log("Navigation initialized with onclick handlers");
+}
+
+function switchTab(tabName) {
+  const navItems = document.querySelectorAll(".admin-nav-item");
+  const tabContents = document.querySelectorAll(".admin-tab-content");
+  
+  // Update nav items
+  navItems.forEach(nav => nav.removeAttribute("aria-current"));
+  const clickedNav = document.querySelector(`[data-tab="${tabName}"]`);
+  if (clickedNav) {
+    clickedNav.setAttribute("aria-current", "page");
+  }
+  
+  // Update tab contents
+  tabContents.forEach(tab => tab.classList.remove("active"));
+  const targetTab = document.querySelector(`#${tabName}-tab`);
+  if (targetTab) {
+    targetTab.classList.add("active");
+  }
+  
+  // Load tab-specific data
+  loadTabData(tabName);
+}
+
+function loadTabData(tabName) {
+  switch(tabName) {
+    case "users":
+      refreshUsers();
+      break;
+    case "security":
+      loadSecurityData();
+      break;
+    case "challenges":
+      loadChallenges();
+      break;
+    case "logs":
+      refreshLogs();
+      break;
+  }
+}
+
+function loadSecurityData() {
+  // Load security-specific data when tab is activated
+  console.log("Loading security data...");
+  
+  // Refresh security logs
+  loadSecurityLogs();
+}
+
+function filterLogs() {
+  const logLevelFilter = document.querySelector("#log-level-filter").value;
+  let filteredLogs = securityLogs;
+  
+  if (logLevelFilter) {
+    filteredLogs = securityLogs.filter(log => log.level === logLevelFilter);
+  }
+  
+  const container = document.querySelector("#admin-activity-logs");
+  if (!container) return;
+  
+  container.innerHTML = filteredLogs.map(log => `
+    <div class="security-log-entry">
+      <span class="log-timestamp">${log.timestamp}</span>
+      <span class="log-level ${log.level}">${log.level.toUpperCase()}</span>
+      <span>${log.message} (IP: ${log.ip})</span>
+    </div>
+  `).join('');
+  
+  showToast(`Filtered logs: ${filteredLogs.length} entries`, "info");
+}
+
+async function loadDashboardStats() {
+  try {
+    // Simulate loading stats
+    const stats = {
+      totalUsers: await getUserCount(),
+      activeSessions: Math.floor(Math.random() * 50) + 10,
+      totalChallenges: await getChallengeCount(),
+      securityThreats: Math.floor(Math.random() * 5)
+    };
+    
+    // Animate stats
+    animateCounter("total-users", stats.totalUsers);
+    animateCounter("active-sessions", stats.activeSessions);
+    animateCounter("total-challenges", stats.totalChallenges);
+    animateCounter("security-threats", stats.securityThreats);
+    
+    // Show security alert if threats detected
+    if (stats.securityThreats > 0) {
+      addSecurityAlert(`⚠️ ${stats.securityThreats} potential security threat(s) detected`, "warning");
+    }
+    
+  } catch (error) {
+    console.error("Error loading dashboard stats:", error);
+    showToast("Failed to load dashboard statistics", "error");
+  }
+}
+
+async function getUserCount() {
+  try {
+    // Load user data from userData.json (simulated for now)
+    return 4; // Based on the current userData.json file
+  } catch (error) {
+    return 0;
+  }
+}
+
+async function getChallengeCount() {
+  try {
+    // Load challenge data from courseData.json (simulated for now)
+    return 6; // Based on the current courseData.json file
+  } catch (error) {
+    return 0;
+  }
+}
+
+async function loadUsers() {
+  try {
+    const response = await fetch("http://localhost:8000/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adminKey: "secureAdmin2025" })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch users');
+    }
+
+    const data = await response.json();
+    currentUsers = data.users || [];
+    
+    console.log("Users loaded:", currentUsers);
+    renderUsersTable(currentUsers);
+    
+  } catch (error) {
+    console.error("Error loading users:", error);
+    showToast("Failed to load user data", "error");
+    
+    // Fallback to mock data for demo
+    currentUsers = [
+      {
+        username: "Ashutosh1234",
+        email: "x1y1z@gmail.com",
+        ranking: 1,
+        score: 1600,
+        lastActive: "2 mins ago",
+        status: "active",
+        role: "user"
+      },
+      {
+        username: "ashutoshd",
+        email: "hello@gmail.com",
+        ranking: 2,
+        score: -1,
+        lastActive: "15 mins ago",
+        status: "active",
+        role: "user"
+      },
+      {
+        username: "ashutoshdas",
+        email: "ashutoshdas1001@gmail.com",
+        ranking: 3,
+        score: 699,
+        lastActive: "1 hour ago",
+        status: "active",
+        role: "admin"
+      },
+      {
+        username: "_a_tharv_p_andey",
+        email: "atharvpandey065@gmail.com",
+        ranking: 4,
+        score: 3149,
+        lastActive: "30 mins ago",
+        status: "active",
+        role: "user"
+      }
+    ];
+    renderUsersTable(currentUsers);
+  }
+}
+
+function renderUsersTable(users) {
+  const tbody = document.querySelector("#users-table-body");
+  
+  tbody.innerHTML = users.map(user => {
+    const status = user.status || 'active';
+    const rank = user.ranking || user.rank || 'N/A';
+    const statusBadge = getStatusBadge(status);
+    const actionButtons = getActionButtons(user.username, status, user.role);
+    
+    return `
+    <tr data-user-id="${user.username}" style="${status !== 'active' ? 'opacity: 0.7;' : ''}">
+      <td>
+        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+          <div style="width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+            ${user.username.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <strong>${user.username}</strong>
+            ${user.role === 'admin' ? '<span style="background: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px;">ADMIN</span>' : ''}
+            ${statusBadge}
+          </div>
+        </div>
+      </td>
+      <td>${user.email}</td>
+      <td>#${rank}</td>
+      <td><strong style="color: var(--accent-primary);">${user.score === -1 ? 'N/A' : user.score}</strong></td>
+      <td style="color: var(--text-muted);">${user.lastActive || 'Unknown'}</td>
+      <td>
+        <div class="user-action-buttons">
+          ${actionButtons}
+        </div>
+      </td>
+    </tr>
+  `;
+  }).join('');
+}
+
+function getStatusBadge(status) {
+  switch (status) {
+    case 'suspended':
+      return '<span style="background: var(--warning); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px;">SUSPENDED</span>';
+    case 'banned':
+      return '<span style="background: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px;">BANNED</span>';
+    case 'active':
+    default:
+      return '<span style="background: var(--success); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px;">ACTIVE</span>';
+  }
+}
+
+function getActionButtons(username, status, role) {
+  let buttons = `<button class="button secondary" onclick="viewUser('${username}')">👁️ View</button>`;
+  
+  // Don't allow actions on admin users
+  if (role === 'admin') {
+    return buttons;
+  }
+  
+  switch (status) {
+    case 'active':
+      buttons += `
+        <button class="button warning" onclick="suspendUser('${username}')">⏸️ Suspend</button>
+        <button class="button danger" onclick="banUser('${username}')">🚫 Ban</button>
+      `;
+      break;
+    case 'suspended':
+      buttons += `
+        <button class="button success" onclick="activateUser('${username}')">✅ Activate</button>
+        <button class="button danger" onclick="banUser('${username}')">🚫 Ban</button>
+      `;
+      break;
+    case 'banned':
+      buttons += `
+        <button class="button success" onclick="activateUser('${username}')">✅ Unban</button>
+      `;
+      break;
+  }
+  
+  return buttons;
+}
+
+async function loadChallenges() {
+  try {
+    const response = await fetch("http://localhost:8000/admin/challenges/list", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+      },
+      body: JSON.stringify({ adminKey: "admin123" })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch challenges');
+    }
+
+    const data = await response.json();
+    currentChallenges = data.challenges || [];
+    
+    renderChallengesAdmin(currentChallenges);
+    showToast(`Loaded ${currentChallenges.length} challenges`, "success");
+    
+  } catch (error) {
+    console.error("Error loading challenges:", error);
+    showToast("Failed to load challenges", "error");
+  }
+}
+
+function renderChallengesAdmin(challenges) {
+  const container = document.querySelector("#admin-challenges-container");
+  
+  if (!challenges || challenges.length === 0) {
+    container.innerHTML = `
+      <div class="card" style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <h3 style="color: var(--text-muted); margin-bottom: 1rem;">📋 No Challenges Found</h3>
+        <p style="color: var(--text-muted);">Click "Add Challenge" to create your first challenge.</p>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = challenges.map((challenge, index) => {
+    const difficultyColor = challenge.difficulty === 'Easy' ? 'var(--success)' : 
+                           challenge.difficulty === 'Medium' ? 'var(--warning)' : 'var(--danger)';
+    
+    return `
+    <div class="card challenge-card" data-challenge-name="${challenge.challenge}">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-lg);">
+        <div>
+          <span class="badge" style="background: ${difficultyColor};">
+            ${challenge.difficulty}
+          </span>
+        </div>
+        <span style="color: var(--warning); font-weight: bold;">💎 ${challenge.points} pts</span>
+      </div>
+      
+      <h4 class="mb-sm">${challenge.challenge}</h4>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">${challenge.description}</p>
+      
+      <div class="mb-md" style="font-size: 0.9rem;">
+        <span style="color: var(--text-muted);">Category:</span> <strong>${challenge.category}</strong><br>
+        <span style="color: var(--text-muted);">Solved:</span> <strong>${challenge.solved || 0} times</strong><br>
+        <span style="color: var(--text-muted);">Flag:</span> <code style="background: var(--bg-tertiary); padding: 0.2rem 0.5rem; border-radius: 4px;">${challenge.flag}</code><br>
+        <span style="color: var(--text-muted);">Has Files:</span> ${challenge.hasFiles ? '✅ Yes' : '❌ No'}
+      </div>
+      
+      <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+        <button class="button secondary" onclick='editChallenge(${JSON.stringify(challenge).replace(/'/g, "&apos;")})'>
+          ✏️ Edit
+        </button>
+        <button class="button warning" onclick='resetChallengeStats("${challenge.challenge}")'>
+          🔄 Reset Stats
+        </button>
+        <button class="button danger" onclick='deleteChallenge("${challenge.challenge}")'>
+          🗑️ Delete
+        </button>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function loadSecurityLogs() {
+  securityLogs = [
+    {
+      timestamp: new Date().toLocaleTimeString(),
+      level: "info",
+      message: "Admin panel accessed",
+      ip: "127.0.0.1"
+    },
+    {
+      timestamp: new Date(Date.now() - 300000).toLocaleTimeString(),
+      level: "warning",
+      message: "Multiple login attempts detected",
+      ip: "192.168.1.100"
+    },
+    {
+      timestamp: new Date(Date.now() - 600000).toLocaleTimeString(),
+      level: "error",
+      message: "Suspicious API request blocked",
+      ip: "10.0.0.50"
+    },
+    {
+      timestamp: new Date(Date.now() - 900000).toLocaleTimeString(),
+      level: "success",
+      message: "User password changed successfully",
+      ip: "192.168.1.10"
+    }
+  ];
+  
+  renderSecurityLogs();
+  renderActivityLogs();
+}
+
+function renderSecurityLogs() {
+  const container = document.querySelector("#recent-security-events");
+  
+  const recentLogs = securityLogs.slice(0, 5);
+  
+  container.innerHTML = recentLogs.map(log => `
+    <div class="security-log-entry">
+      <span class="log-timestamp">${log.timestamp}</span>
+      <span class="log-level ${log.level}">${log.level.toUpperCase()}</span>
+      <span>${log.message}</span>
+    </div>
+  `).join('');
+}
+
+function renderActivityLogs() {
+  const container = document.querySelector("#admin-activity-logs");
+  
+  container.innerHTML = securityLogs.map(log => `
+    <div class="security-log-entry">
+      <span class="log-timestamp">${log.timestamp}</span>
+      <span class="log-level ${log.level}">${log.level.toUpperCase()}</span>
+      <span>${log.message} (IP: ${log.ip})</span>
+    </div>
+  `).join('');
+}
+
+// Admin Actions
+function refreshUsers() {
+  const btn = event?.target;
+  if (btn) {
+    btn.classList.add("loading");
+    btn.textContent = "Refreshing...";
+  }
+  
+  setTimeout(() => {
+    loadUsers();
+    if (btn) {
+      btn.classList.remove("loading");
+      btn.textContent = "🔄 Refresh";
+    }
+    showToast("User list refreshed! 👥", "success");
+  }, 1000);
+}
+
+function filterUsers() {
+  const searchTerm = document.querySelector("#user-search").value.toLowerCase();
+  const statusFilter = document.querySelector("#user-status-filter").value;
+  const roleFilter = document.querySelector("#user-role-filter").value;
+  
+  const filteredUsers = currentUsers.filter(user => {
+    const matchesSearch = user.username.toLowerCase().includes(searchTerm) || 
+                         user.email.toLowerCase().includes(searchTerm);
+    const matchesStatus = !statusFilter || user.status === statusFilter;
+    const matchesRole = !roleFilter || user.role === roleFilter;
+    
+    return matchesSearch && matchesStatus && matchesRole;
+  });
+  
+  renderUsersTable(filteredUsers);
+}
+
+function viewUser(username) {
+  const user = currentUsers.find(u => u.username === username);
+  if (!user) {
+    showToast("User not found!", "error");
+    return;
+  }
+  
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background: #1e2631; color: #f7fafc; padding: 2rem; border-radius: 12px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto;">
+      <h2 style="margin-bottom: 1.5rem; color: #4299e1;">👤 User Details</h2>
+      
+      <div style="display: grid; gap: 1.5rem;">
+        <div style="background: #252d3d; padding: 1.5rem; border-radius: 8px;">
+          <h3 style="color: #a0aec0; font-size: 0.9rem; margin-bottom: 1rem;">ACCOUNT INFORMATION</h3>
+          <div style="display: grid; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Username:</span>
+              <strong>${user.username}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Email:</span>
+              <strong>${user.email}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Role:</span>
+              <strong style="color: ${user.role === 'admin' ? '#e53e3e' : '#48bb78'};">${(user.role || 'user').toUpperCase()}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Status:</span>
+              <strong style="color: ${user.status === 'active' ? '#48bb78' : user.status === 'suspended' ? '#ed8936' : '#e53e3e'};">${(user.status || 'active').toUpperCase()}</strong>
+            </div>
+          </div>
+        </div>
+        
+        <div style="background: #252d3d; padding: 1.5rem; border-radius: 8px;">
+          <h3 style="color: #a0aec0; font-size: 0.9rem; margin-bottom: 1rem;">STATISTICS</h3>
+          <div style="display: grid; gap: 0.75rem;">
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Ranking:</span>
+              <strong style="color: #4299e1;">#${user.ranking || user.rank || 'N/A'}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Total Score:</span>
+              <strong style="color: #48bb78;">${user.score === -1 ? 'N/A' : user.score} points</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Challenges Solved:</span>
+              <strong>${user.solved ? user.solved.length : 0}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: #718096;">Last Active:</span>
+              <strong>${user.lastActive || 'Unknown'}</strong>
+            </div>
+          </div>
+        </div>
+        
+        ${user.solved && user.solved.length > 0 ? `
+        <div style="background: #252d3d; padding: 1.5rem; border-radius: 8px;">
+          <h3 style="color: #a0aec0; font-size: 0.9rem; margin-bottom: 1rem;">SOLVED CHALLENGES</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+            ${user.solved.map(ch => `
+              <span style="background: #2d3748; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.85rem; color: #4299e1;">
+                ${ch}
+              </span>
+            `).join('')}
+          </div>
+        </div>
+        ` : ''}
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+        ${user.role !== 'admin' ? `
+          <button onclick="editUserDetails('${user.username}')" style="flex: 1; padding: 0.75rem; background: #4299e1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            ✏️ Edit User
+          </button>
+          <button onclick="resetUserPassword('${user.username}')" style="flex: 1; padding: 0.75rem; background: #ed8936; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            🔑 Reset Password
+          </button>
+          <button onclick="deleteUserAccount('${user.username}')" style="flex: 1; padding: 0.75rem; background: #e53e3e; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            🗑️ Delete User
+          </button>
+        ` : ''}
+        <button onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="flex: 1; padding: 0.75rem; background: #4a5568; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+          ✖️ Close
+        </button>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+}
+
+function editUserDetails(username) {
+  const user = currentUsers.find(u => u.username === username);
+  if (!user) {
+    showToast("User not found!", "error");
+    return;
+  }
+  
+  // Close the view modal
+  const existingModal = document.querySelector('[style*="position: fixed"]');
+  if (existingModal) existingModal.remove();
+  
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background: #1e2631; color: #f7fafc; padding: 2rem; border-radius: 12px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto;">
+      <h2 style="margin-bottom: 1.5rem; color: #4299e1;">✏️ Edit User</h2>
+      
+      <form id="edit-user-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Username (read-only)</label>
+          <input type="text" value="${user.username}" readonly style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #718096; cursor: not-allowed;">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Email *</label>
+          <input type="email" id="edit-user-email" required value="${user.email}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Score</label>
+          <input type="number" id="edit-user-score" value="${user.score}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="submit" style="flex: 1; padding: 0.75rem; background: #4299e1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            💾 Save Changes
+          </button>
+          <button type="button" onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="flex: 1; padding: 0.75rem; background: #e53e3e; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            ✖️ Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  `;
+  
+  modal.querySelector('#edit-user-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const updatedData = {
+      username: user.username,
+      email: document.getElementById('edit-user-email').value,
+      score: parseInt(document.getElementById('edit-user-score').value),
+      adminKey: "admin123"
+    };
+    
+    try {
+      const response = await fetch("http://localhost:8000/admin/users/update", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+        },
+        body: JSON.stringify(updatedData)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast("✅ User updated successfully!", "success");
+        modal.remove();
+        loadUsers(); // Reload users
+      } else {
+        showToast("❌ " + result.message, "error");
+      }
+    } catch (error) {
+      console.error("Error updating user:", error);
+      showToast("❌ Failed to update user", "error");
+    }
+  });
+  
+  document.body.appendChild(modal);
+}
+
+async function resetUserPassword(username) {
+  if (!confirm(`Reset password for user "${username}"? A temporary password will be generated.`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch("http://localhost:8000/admin/users/reset-password", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+      },
+      body: JSON.stringify({ 
+        username: username,
+        adminKey: "admin123"
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (response.ok) {
+      // Show password in modal
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        padding: 2rem;
+      `;
+      
+      modal.innerHTML = `
+        <div style="background: #1e2631; color: #f7fafc; padding: 2rem; border-radius: 12px; max-width: 500px; width: 100%;">
+          <h2 style="margin-bottom: 1.5rem; color: #ed8936;">🔑 Password Reset</h2>
+          <p style="margin-bottom: 1rem;">Temporary password for <strong>${username}</strong>:</p>
+          <div style="background: #252d3d; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-family: monospace; font-size: 1.2rem; text-align: center; color: #48bb78;">
+            ${result.tempPassword}
+          </div>
+          <p style="color: #a0aec0; font-size: 0.9rem; margin-bottom: 1.5rem;">⚠️ Save this password! User must change it on first login.</p>
+          <button onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="width: 100%; padding: 0.75rem; background: #4299e1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            Got it!
+          </button>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      showToast("✅ Password reset successfully!", "success");
+    } else {
+      showToast("❌ " + result.message, "error");
+    }
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    showToast("❌ Failed to reset password", "error");
+  }
+}
+
+async function deleteUserAccount(username) {
+  if (!confirm(`⚠️ DELETE USER "${username}"?\n\nThis action is PERMANENT and cannot be undone!\n\nType the username to confirm.`)) {
+    return;
+  }
+  
+  const confirmUsername = prompt(`Type "${username}" to confirm deletion:`);
+  if (confirmUsername !== username) {
+    showToast("❌ Username doesn't match. Deletion cancelled.", "error");
+    return;
+  }
+  
+  try {
+    const response = await fetch("http://localhost:8000/admin/users/delete", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+      },
+      body: JSON.stringify({ 
+        username: username,
+        adminKey: "admin123"
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (response.ok) {
+      // Close any open modals
+      const modals = document.querySelectorAll('[style*="position: fixed"]');
+      modals.forEach(m => m.remove());
+      
+      showToast("✅ User deleted successfully!", "success");
+      loadUsers(); // Reload users
+    } else {
+      showToast("❌ " + result.message, "error");
+    }
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    showToast("❌ Failed to delete user", "error");
+  }
+}
+
+async function suspendUser(username) {
+  if (confirm(`Are you sure you want to suspend user: ${username}?`)) {
+    try {
+      const response = await fetch("http://localhost:8000/admin/users/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          adminKey: "secureAdmin2025",
+          username: username,
+          action: "suspend"
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        showToast(`User ${username} has been suspended ⏸️`, "warning");
+        addSecurityLog("warning", `User ${username} suspended by admin`);
+        
+        // Update user status in UI
+        const user = currentUsers.find(u => u.username === username);
+        if (user) {
+          user.status = "suspended";
+          renderUsersTable(currentUsers);
+        }
+      } else {
+        throw new Error(data.message || "Failed to suspend user");
+      }
+    } catch (error) {
+      console.error("Error suspending user:", error);
+      showToast(`Failed to suspend user: ${error.message}`, "error");
+    }
+  }
+}
+
+async function banUser(username) {
+  if (confirm(`Are you sure you want to ban user: ${username}? This action cannot be undone easily.`)) {
+    try {
+      const response = await fetch("http://localhost:8000/admin/users/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          adminKey: "secureAdmin2025",
+          username: username,
+          action: "ban"
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        showToast(`User ${username} has been banned 🚫`, "error");
+        addSecurityLog("error", `User ${username} banned by admin`);
+        
+        // Update user status in UI
+        const user = currentUsers.find(u => u.username === username);
+        if (user) {
+          user.status = "banned";
+          renderUsersTable(currentUsers);
+        }
+      } else {
+        throw new Error(data.message || "Failed to ban user");
+      }
+    } catch (error) {
+      console.error("Error banning user:", error);
+      showToast(`Failed to ban user: ${error.message}`, "error");
+    }
+  }
+}
+
+async function activateUser(username) {
+  const user = currentUsers.find(u => u.username === username);
+  const actionText = user.status === 'banned' ? 'unban' : 'activate';
+  
+  if (confirm(`Are you sure you want to ${actionText} user: ${username}?`)) {
+    try {
+      const response = await fetch("http://localhost:8000/admin/users/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          adminKey: "secureAdmin2025",
+          username: username,
+          action: "activate"
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        showToast(`User ${username} has been ${actionText}d ✅`, "success");
+        addSecurityLog("info", `User ${username} ${actionText}d by admin`);
+        
+        // Update user status in UI
+        if (user) {
+          user.status = "active";
+          renderUsersTable(currentUsers);
+        }
+      } else {
+        throw new Error(data.message || `Failed to ${actionText} user`);
+      }
+    } catch (error) {
+      console.error(`Error ${actionText}ing user:`, error);
+      showToast(`Failed to ${actionText} user: ${error.message}`, "error");
+    }
+  }
+}
+
+async function blockIP() {
+  const ip = document.querySelector("#block-ip-input").value.trim();
+  if (ip) {
+    // Basic IP validation
+    const ipRegex = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/;
+    if (!ipRegex.test(ip)) {
+      showToast("Please enter a valid IP address format", "error");
+      return;
+    }
+    
+    if (confirm(`Block IP address: ${ip}?`)) {
+      try {
+        const response = await fetch("http://localhost:8000/admin/security/block-ip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            adminKey: "secureAdmin2025",
+            ip: ip
+          })
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showToast(`IP ${ip} has been blocked 🚫`, "success");
+          addSecurityLog("warning", `IP ${ip} blocked by admin`);
+          document.querySelector("#block-ip-input").value = "";
+          
+          // Add to blocked IPs list
+          const blockedList = document.querySelector("#blocked-ips-list");
+          const ipItem = document.createElement('div');
+          ipItem.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-sm); background: var(--bg-tertiary); border-radius: var(--radius-sm); margin-bottom: var(--space-sm);" data-ip="${ip}">
+              <span>${ip}</span>
+              <button class="button danger" onclick="unblockIP('${ip}')">Unblock</button>
+            </div>
+          `;
+          blockedList.appendChild(ipItem);
+        } else {
+          throw new Error(data.message || "Failed to block IP");
+        }
+      } catch (error) {
+        console.error("Error blocking IP:", error);
+        showToast(`Failed to block IP: ${error.message}`, "error");
+      }
+    }
+  } else {
+    showToast("Please enter a valid IP address", "error");
+  }
+}
+
+async function unblockIP(ip) {
+  if (confirm(`Unblock IP address: ${ip}?`)) {
+    try {
+      const response = await fetch("http://localhost:8000/admin/security/unblock-ip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          adminKey: "secureAdmin2025",
+          ip: ip
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        showToast(`IP ${ip} has been unblocked ✅`, "success");
+        addSecurityLog("info", `IP ${ip} unblocked by admin`);
+        
+        // Remove from UI
+        const ipElement = document.querySelector(`[data-ip="${ip}"]`);
+        if (ipElement) {
+          ipElement.remove();
+        }
+      } else {
+        throw new Error(data.message || "Failed to unblock IP");
+      }
+    } catch (error) {
+      console.error("Error unblocking IP:", error);
+      showToast(`Failed to unblock IP: ${error.message}`, "error");
+    }
+  }
+}
+
+function updateSecuritySettings() {
+  const loginLimit = document.querySelector("#login-limit").value;
+  const apiLimit = document.querySelector("#api-limit").value;
+  
+  showToast("Security settings updated successfully! 🛡️", "success");
+  addSecurityLog("info", `Security settings updated: Login limit=${loginLimit}, API limit=${apiLimit}`);
+}
+
+function toggleChallenge(challengeId) {
+  const challenge = currentChallenges.find(c => c.id === challengeId);
+  if (challenge) {
+    challenge.status = challenge.status === 'active' ? 'disabled' : 'active';
+    renderChallengesAdmin(currentChallenges);
+    showToast(`Challenge "${challenge.challenge}" ${challenge.status === 'active' ? 'enabled' : 'disabled'} 🧩`, "success");
+    addSecurityLog("info", `Challenge "${challenge.challenge}" ${challenge.status} by admin`);
+  }
+}
+
+function editChallenge(challengeId) {
+  showToast(`Editing challenge ID: ${challengeId} ✏️`, "info");
+  // Implementation for editing challenge
+}
+
+function deleteChallenge(challengeId) {
+  const challenge = currentChallenges.find(c => c.id === challengeId);
+  if (challenge && confirm(`Are you sure you want to delete "${challenge.challenge}"?`)) {
+    currentChallenges = currentChallenges.filter(c => c.id !== challengeId);
+    renderChallengesAdmin(currentChallenges);
+    showToast(`Challenge "${challenge.challenge}" deleted 🗑️`, "success");
+    addSecurityLog("warning", `Challenge "${challenge.challenge}" deleted by admin`);
+  }
+}
+
+function addNewChallenge() {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background: #1e2631; color: #f7fafc; padding: 2rem; border-radius: 12px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto;">
+      <h2 style="margin-bottom: 1.5rem; color: #4299e1;">➕ Create New Challenge</h2>
+      
+      <form id="challenge-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Challenge Name *</label>
+          <input type="text" id="ch-name" required style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Description *</label>
+          <textarea id="ch-desc" required rows="3" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;"></textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Category *</label>
+            <select id="ch-category" required style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+              <option value="Cryptography">🔐 Cryptography</option>
+              <option value="WebSecurity">🌐 Web Security</option>
+              <option value="ReverseEngineering">⚙️ Reverse Engineering</option>
+              <option value="Forensics">🔍 Forensics</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Difficulty *</label>
+            <select id="ch-difficulty" required style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Flag *</label>
+            <input type="text" id="ch-flag" required placeholder="flag{...} or CTF{...}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc; font-family: monospace;">
+          </div>
+          
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Points *</label>
+            <input type="number" id="ch-points" required min="50" max="1000" step="50" value="100" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+          </div>
+        </div>
+        
+        <div>
+          <label style="display: flex; align-items: center; gap: 0.5rem; color: #a0aec0; cursor: pointer;">
+            <input type="checkbox" id="ch-hasFiles" style="width: 18px; height: 18px;">
+            Has Challenge Files
+          </label>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="submit" style="flex: 1; padding: 0.75rem; background: #4299e1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            ✅ Create Challenge
+          </button>
+          <button type="button" onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="flex: 1; padding: 0.75rem; background: #e53e3e; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            ✖️ Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  `;
+  
+  modal.querySelector('#challenge-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const challengeData = {
+      challenge: document.getElementById('ch-name').value,
+      description: document.getElementById('ch-desc').value,
+      category: document.getElementById('ch-category').value,
+      difficulty: document.getElementById('ch-difficulty').value,
+      flag: document.getElementById('ch-flag').value,
+      points: parseInt(document.getElementById('ch-points').value),
+      hasFiles: document.getElementById('ch-hasFiles').checked,
+      adminKey: "admin123"
+    };
+    
+    try {
+      const response = await fetch("http://localhost:8000/admin/challenges/create", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+        },
+        body: JSON.stringify(challengeData)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast("✅ Challenge created successfully!", "success");
+        modal.remove();
+        loadChallenges(); // Reload challenges
+      } else {
+        showToast("❌ " + result.message, "error");
+      }
+    } catch (error) {
+      console.error("Error creating challenge:", error);
+      showToast("❌ Failed to create challenge", "error");
+    }
+  });
+  
+  document.body.appendChild(modal);
+}
+
+function editChallenge(challenge) {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 2rem;
+  `;
+  
+  modal.innerHTML = `
+    <div style="background: #1e2631; color: #f7fafc; padding: 2rem; border-radius: 12px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto;">
+      <h2 style="margin-bottom: 1.5rem; color: #4299e1;">✏️ Edit Challenge</h2>
+      
+      <form id="edit-challenge-form" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Challenge Name *</label>
+          <input type="text" id="edit-ch-name" required value="${challenge.challenge}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+        </div>
+        
+        <div>
+          <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Description *</label>
+          <textarea id="edit-ch-desc" required rows="3" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">${challenge.description}</textarea>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Category *</label>
+            <select id="edit-ch-category" required style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+              <option value="Cryptography" ${challenge.category === 'Cryptography' ? 'selected' : ''}>🔐 Cryptography</option>
+              <option value="WebSecurity" ${challenge.category === 'WebSecurity' ? 'selected' : ''}>🌐 Web Security</option>
+              <option value="ReverseEngineering" ${challenge.category === 'ReverseEngineering' ? 'selected' : ''}>⚙️ Reverse Engineering</option>
+              <option value="Forensics" ${challenge.category === 'Forensics' ? 'selected' : ''}>🔍 Forensics</option>
+            </select>
+          </div>
+          
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Difficulty *</label>
+            <select id="edit-ch-difficulty" required style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+              <option value="Easy" ${challenge.difficulty === 'Easy' ? 'selected' : ''}>Easy</option>
+              <option value="Medium" ${challenge.difficulty === 'Medium' ? 'selected' : ''}>Medium</option>
+              <option value="Hard" ${challenge.difficulty === 'Hard' ? 'selected' : ''}>Hard</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Flag *</label>
+            <input type="text" id="edit-ch-flag" required value="${challenge.flag}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc; font-family: monospace;">
+          </div>
+          
+          <div>
+            <label style="display: block; margin-bottom: 0.5rem; color: #a0aec0;">Points *</label>
+            <input type="number" id="edit-ch-points" required min="50" max="1000" step="50" value="${challenge.points}" style="width: 100%; padding: 0.75rem; background: #252d3d; border: 1px solid #2d3748; border-radius: 6px; color: #f7fafc;">
+          </div>
+        </div>
+        
+        <div>
+          <label style="display: flex; align-items: center; gap: 0.5rem; color: #a0aec0; cursor: pointer;">
+            <input type="checkbox" id="edit-ch-hasFiles" ${challenge.hasFiles ? 'checked' : ''} style="width: 18px; height: 18px;">
+            Has Challenge Files
+          </label>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+          <button type="submit" style="flex: 1; padding: 0.75rem; background: #4299e1; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            💾 Save Changes
+          </button>
+          <button type="button" onclick="this.closest('[style*=\\'position: fixed\\']').remove()" style="flex: 1; padding: 0.75rem; background: #e53e3e; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            ✖️ Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  `;
+  
+  modal.querySelector('#edit-challenge-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const updatedData = {
+      oldName: challenge.challenge,
+      challenge: document.getElementById('edit-ch-name').value,
+      description: document.getElementById('edit-ch-desc').value,
+      category: document.getElementById('edit-ch-category').value,
+      difficulty: document.getElementById('edit-ch-difficulty').value,
+      flag: document.getElementById('edit-ch-flag').value,
+      points: parseInt(document.getElementById('edit-ch-points').value),
+      hasFiles: document.getElementById('edit-ch-hasFiles').checked,
+      adminKey: "admin123"
+    };
+    
+    try {
+      const response = await fetch("http://localhost:8000/admin/challenges/update", {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+        },
+        body: JSON.stringify(updatedData)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        showToast("✅ Challenge updated successfully!", "success");
+        modal.remove();
+        loadChallenges(); // Reload challenges
+      } else {
+        showToast("❌ " + result.message, "error");
+      }
+    } catch (error) {
+      console.error("Error updating challenge:", error);
+      showToast("❌ Failed to update challenge", "error");
+    }
+  });
+  
+  document.body.appendChild(modal);
+}
+
+async function deleteChallenge(challengeName) {
+  if (!confirm(`Are you sure you want to delete "${challengeName}"? This action cannot be undone.`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch("http://localhost:8000/admin/challenges/delete", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+      },
+      body: JSON.stringify({ 
+        challenge: challengeName,
+        adminKey: "admin123"
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (response.ok) {
+      showToast("✅ Challenge deleted successfully!", "success");
+      loadChallenges(); // Reload challenges
+    } else {
+      showToast("❌ " + result.message, "error");
+    }
+  } catch (error) {
+    console.error("Error deleting challenge:", error);
+    showToast("❌ Failed to delete challenge", "error");
+  }
+}
+
+async function resetChallengeStats(challengeName) {
+  if (!confirm(`Reset statistics for "${challengeName}"?`)) {
+    return;
+  }
+  
+  try {
+    const response = await fetch("http://localhost:8000/admin/challenges/reset-stats", {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${localStorage.getItem("adminToken") || ""}`
+      },
+      body: JSON.stringify({ 
+        challenge: challengeName,
+        adminKey: "admin123"
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (response.ok) {
+      showToast("✅ Challenge statistics reset!", "success");
+      loadChallenges(); // Reload challenges
+    } else {
+      showToast("❌ " + result.message, "error");
+    }
+  } catch (error) {
+    console.error("Error resetting challenge stats:", error);
+    showToast("❌ Failed to reset statistics", "error");
+  }
+}
+
+// System maintenance functions
+function clearCache() {
+  if (confirm("Clear system cache? This may temporarily slow down the platform.")) {
+    showToast("System cache cleared successfully! 🧹", "success");
+    addSecurityLog("info", "System cache cleared by admin");
+  }
+}
+
+function backupDatabase() {
+  showToast("Database backup initiated... 💾", "info");
+  setTimeout(() => {
+    showToast("Database backup completed successfully! 💾", "success");
+    addSecurityLog("info", "Database backup completed by admin");
+  }, 3000);
+}
+
+function restartServer() {
+  if (confirm("Restart the server? This will temporarily disconnect all users.")) {
+    showToast("Server restart initiated... 🔄", "warning");
+    addSecurityLog("warning", "Server restart initiated by admin");
+  }
+}
+
+function maintenanceMode() {
+  if (confirm("Enable maintenance mode? This will lock out all users except admins.")) {
+    showToast("Maintenance mode enabled 🚧", "warning");
+    addSecurityLog("warning", "Maintenance mode enabled by admin");
+  }
+}
+
+function updateCompetitionSettings() {
+  const status = document.querySelector("#competition-status").value;
+  const maxParticipants = document.querySelector("#max-participants").value;
+  const endTime = document.querySelector("#end-time").value;
+  
+  showToast("Competition settings updated successfully! 🎛️", "success");
+  addSecurityLog("info", `Competition settings updated: status=${status}, max=${maxParticipants}`);
+}
+
+function refreshLogs() {
+  showToast("Activity logs refreshed! 📋", "success");
+  renderActivityLogs();
+}
+
+function exportLogs() {
+  showToast("Exporting activity logs... 📊", "info");
+  // Implementation for exporting logs
+}
+
+function exportUsers() {
+  showToast("Exporting user data... 📊", "info");
+  // Implementation for exporting users
+}
+
+// Utility functions
+function animateCounter(elementId, targetValue) {
+  const element = document.querySelector(`#${elementId}`);
+  if (!element) return;
+  
+  const startValue = 0;
+  const increment = Math.ceil(targetValue / 30);
+  let currentValue = startValue;
+  
+  const interval = setInterval(() => {
+    currentValue += increment;
+    if (currentValue >= targetValue) {
+      currentValue = targetValue;
+      clearInterval(interval);
+    }
+    element.textContent = currentValue;
+  }, 50);
+}
+
+function addSecurityAlert(message, type = 'info') {
+  const alertsContainer = document.querySelector("#security-alerts");
+  
+  const alert = document.createElement('div');
+  alert.className = `security-alert ${type}`;
+  alert.innerHTML = `
+    <span>${message}</span>
+    <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; margin-left: auto;">✕</button>
+  `;
+  
+  alertsContainer.appendChild(alert);
+  
+  // Auto-remove after 10 seconds
+  setTimeout(() => {
+    if (alert.parentElement) {
+      alert.remove();
+    }
+  }, 10000);
+}
+
+function addSecurityLog(level, message) {
+  const newLog = {
+    timestamp: new Date().toLocaleTimeString(),
+    level: level,
+    message: message,
+    ip: "127.0.0.1"
+  };
+  
+  securityLogs.unshift(newLog);
+  renderSecurityLogs();
+  renderActivityLogs();
+}
+
+function startRealTimeUpdates() {
+  // Update dashboard stats every 30 seconds
+  setInterval(() => {
+    loadDashboardStats();
+  }, 30000);
+  
+  // Add random security events for demo
+  setInterval(() => {
+    const events = [
+      { level: "info", message: "User login successful" },
+      { level: "warning", message: "Rate limit approached" },
+      { level: "info", message: "Challenge attempt logged" }
+    ];
+    
+    const randomEvent = events[Math.floor(Math.random() * events.length)];
+    addSecurityLog(randomEvent.level, randomEvent.message);
+  }, 60000);
+}
+
+function adminSignOut() {
+  if (confirm("Sign out of admin panel?")) {
+    localStorage.removeItem("adminAuthenticated");
+    showToast("Admin session ended 🚪", "success");
+    setTimeout(() => {
+      window.location.href = "index.html";
+    }, 1000);
+  }
+}
+
+// Toast function (reused from other pages)
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type} show`;
+  toast.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+      <span>${message}</span>
+    </div>
+  `;
+  
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => document.body.removeChild(toast), 300);
+  }, 3000);
+}
+</script>
+</body>
+</html>

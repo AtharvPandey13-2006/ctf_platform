@@ -1,0 +1,463 @@
+/* Enhanced Color Variations for Challenges and Scoreboard */
+/* ===== Global Neon Texture & Grid ===== */
+.wrapper { position: relative; }
+.wrapper::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,0,64,0.035) 2px, rgba(255,0,64,0.035) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,229,255,0.035) 2px, rgba(0,229,255,0.035) 4px),
+    repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(122,0,255,0.02) 3px, rgba(122,0,255,0.02) 6px);
+  opacity: 0.6;
+}
+
+/* soft scanline sweep */
+body::after {
+  content: '';
+  position: fixed;
+  left: 0; right: 0; top: -10%; height: 20%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(255,255,255,0));
+  filter: blur(1px);
+  animation: globalScan 10s linear infinite;
+  z-index: 0;
+}
+
+@keyframes globalScan { from { transform: translateY(-100vh); } to { transform: translateY(100vh); } }
+
+/* ===== Top Header + Titles Accents (Cyan/Purple) ===== */
+.header .ascii-text {
+  background: linear-gradient(90deg, #00e5ff 0%, #7a00ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 14px rgba(0, 229, 255, 0.35), 0 0 24px rgba(122, 0, 255, 0.25);
+}
+
+/* Section headings (Filter, Available Challenges) lean purple/orange */
+main .card h3.ascii-text,
+main h3.ascii-text {
+  background: linear-gradient(90deg, #ff9f1a 0%, #7a00ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 12px rgba(255, 159, 26, 0.25);
+}
+
+/* Live badge gets green→cyan for contrast against red theme */
+.badge.live {
+  background: linear-gradient(135deg, #00ff88, #00e5ff) !important;
+  color: #00120f !important;
+  border: 1px solid #00e5ff !important;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.45), 0 0 8px rgba(0, 255, 136, 0.35) !important;
+}
+
+/* Search bar accents */
+.searchbar .button.secondary {
+  background: linear-gradient(135deg, #00e5ff, #7a00ff) !important;
+  border-color: #00e5ff !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(0, 229, 255, 0.35) !important;
+}
+.searchbar .button.secondary:hover {
+  filter: brightness(1.08) saturate(1.1);
+  box-shadow: 0 8px 22px rgba(122, 0, 255, 0.35), 0 0 18px rgba(0, 229, 255, 0.35) !important;
+}
+.searchbar .search-input:focus {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.18), 0 0 18px rgba(0, 229, 255, 0.35) !important;
+}
+
+/* Filter card apply button with amber accent */
+.neon-border .button {
+  background: linear-gradient(135deg, #ffb84d, #ff7a1a) !important;
+  border-color: #ff9f1a !important;
+  color: #1a0a00 !important;
+  text-shadow: none !important;
+  box-shadow: 0 6px 18px rgba(255, 159, 26, 0.35) !important;
+}
+.neon-border .button:hover { filter: brightness(1.06) saturate(1.08); }
+
+
+/* Base: improve contrast on challenge cards */
+.challenge-card.card {
+  background: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(10,0,0,0.9));
+  border: 2px solid rgba(255,255,255,0.06);
+  box-shadow: 0 0 12px rgba(0,0,0,0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Card border shimmer for neon-border and admin cards */
+.card.neon-border,
+.admin-grid .card,
+.kpi-card.neon-border { 
+  border: 2px solid transparent; 
+  border-image: linear-gradient(135deg, #ff0040, #00e5ff, #7a00ff, #ff7a1a) 1; 
+  animation: borderShimmer 8s linear infinite; 
+}
+
+@keyframes borderShimmer {
+  0% { border-image-slice: 1; }
+  50% { border-image-slice: 1; }
+  100% { border-image-slice: 1; }
+}
+
+/* Radial highlight inside cards for depth */
+.card::after { 
+  content: ''; 
+  position: absolute; 
+  inset: 0; 
+  background: radial-gradient(1200px 300px at 30% -20%, rgba(255,255,255,0.06), transparent 40%);
+  pointer-events: none; 
+}
+
+/* Colored corner stripe for quick category recognition */
+.challenge-card.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 6px; height: 100%;
+  background: linear-gradient(180deg, #ff0040, #ff3366);
+  opacity: 0.9;
+}
+
+/* Multi-color cycles per card to break the red monotony */
+.content .grid .challenge-card:nth-child(6n+1) {
+  background: linear-gradient(135deg, rgba(255, 0, 64, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #ff0040;
+  box-shadow: 0 0 22px rgba(255, 0, 64, 0.35);
+}
+
+.content .grid .challenge-card:nth-child(6n+2) {
+  background: linear-gradient(135deg, rgba(255, 122, 26, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #ff7a1a;
+  box-shadow: 0 0 22px rgba(255, 122, 26, 0.35);
+}
+
+.content .grid .challenge-card:nth-child(6n+3) {
+  background: linear-gradient(135deg, rgba(204, 0, 102, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #cc0066;
+  box-shadow: 0 0 22px rgba(204, 0, 102, 0.35);
+}
+
+.content .grid .challenge-card:nth-child(6n+4) {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #00e5ff;
+  box-shadow: 0 0 22px rgba(0, 229, 255, 0.35);
+}
+
+.content .grid .challenge-card:nth-child(6n+5) {
+  background: linear-gradient(135deg, rgba(122, 0, 255, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #7a00ff;
+  box-shadow: 0 0 22px rgba(122, 0, 255, 0.35);
+}
+
+.content .grid .challenge-card:nth-child(6n+6) {
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.12), rgba(0, 0, 0, 0.96));
+  border-color: #00ff88;
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.35);
+}
+
+/* Title/description readability */
+.challenge-card .challenge-title { 
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255,255,255,0.15), 0 0 18px rgba(255,0,64,0.25);
+}
+.challenge-card .challenge-description { color: rgba(255,255,255,0.85); }
+
+/* Hover lift with matched glow */
+.content .grid .challenge-card:hover { 
+  transform: translateY(-6px); 
+}
+/* ===== Navigation & Header deco ===== */
+.nav .nav-item[aria-current="page"],
+.nav .nav-item:hover { 
+  color: #ffffff; 
+  text-shadow: 0 0 10px rgba(0,229,255,0.35), 0 0 10px rgba(122,0,255,0.25);
+}
+
+.header { position: relative; }
+.header::after { 
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+  background: linear-gradient(90deg, #00e5ff, #7a00ff, #ff7a1a, #ff0040);
+  box-shadow: 0 0 14px rgba(0,229,255,0.3);
+  opacity: 0.8;
+}
+
+/* ===== Buttons texture ===== */
+.button { 
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0));
+}
+.button:hover { 
+  box-shadow: 0 0 18px rgba(255,0,64,0.25), 0 8px 18px rgba(0,0,0,0.4);
+}
+.button.secondary { 
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0));
+}
+.content .grid .challenge-card:nth-child(6n+1):hover { box-shadow: 0 0 28px rgba(255, 0, 64, 0.55); }
+.content .grid .challenge-card:nth-child(6n+2):hover { box-shadow: 0 0 28px rgba(255, 122, 26, 0.55); }
+.content .grid .challenge-card:nth-child(6n+3):hover { box-shadow: 0 0 28px rgba(204, 0, 102, 0.55); }
+.content .grid .challenge-card:nth-child(6n+4):hover { box-shadow: 0 0 28px rgba(0, 229, 255, 0.55); }
+.content .grid .challenge-card:nth-child(6n+5):hover { box-shadow: 0 0 28px rgba(122, 0, 255, 0.55); }
+.content .grid .challenge-card:nth-child(6n+6):hover { box-shadow: 0 0 28px rgba(0, 255, 136, 0.55); }
+
+/* Challenge badges with color variation */
+.badge.crypto,
+.challenge-tag.tag-cryptography {
+  background: linear-gradient(135deg, #ff0040, #ff3366);
+  box-shadow: 0 0 15px rgba(255, 0, 64, 0.5);
+}
+
+.badge.web,
+.challenge-tag.tag-websecurity {
+  background: linear-gradient(135deg, #ff6600, #ff9933);
+  box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+}
+
+.badge.pwn,
+.challenge-tag.tag-reverseengineering {
+  background: linear-gradient(135deg, #cc0066, #ff0099);
+  box-shadow: 0 0 15px rgba(204, 0, 102, 0.5);
+}
+
+.badge.reversing,
+.challenge-tag.tag-forensics {
+  background: linear-gradient(135deg, #ff3333, #ff6666);
+  box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+}
+
+.badge.forensics {
+  background: linear-gradient(135deg, #990033, #cc0044);
+  box-shadow: 0 0 15px rgba(153, 0, 51, 0.5);
+}
+
+/* Scoreboard table row colors */
+.table tbody tr:nth-child(1) {
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.15), rgba(0, 0, 0, 0.95));
+  border-left: 4px solid #ffd700;
+}
+
+.table tbody tr:nth-child(1):hover {
+  background: linear-gradient(90deg, rgba(255, 215, 0, 0.25), rgba(0, 0, 0, 0.98));
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+}
+
+.table tbody tr:nth-child(2) {
+  background: linear-gradient(90deg, rgba(192, 192, 192, 0.15), rgba(0, 0, 0, 0.95));
+  border-left: 4px solid #c0c0c0;
+}
+
+.table tbody tr:nth-child(2):hover {
+  background: linear-gradient(90deg, rgba(192, 192, 192, 0.25), rgba(0, 0, 0, 0.98));
+  box-shadow: 0 0 20px rgba(192, 192, 192, 0.4);
+}
+
+.table tbody tr:nth-child(3) {
+  background: linear-gradient(90deg, rgba(205, 127, 50, 0.15), rgba(0, 0, 0, 0.95));
+  border-left: 4px solid #cd7f32;
+}
+
+.table tbody tr:nth-child(3):hover {
+  background: linear-gradient(90deg, rgba(205, 127, 50, 0.25), rgba(0, 0, 0, 0.98));
+  box-shadow: 0 0 20px rgba(205, 127, 50, 0.4);
+}
+
+/* Alternating row colors for rest of scoreboard */
+.table tbody tr:nth-child(4n+4) {
+  background: linear-gradient(90deg, rgba(255, 0, 64, 0.08), rgba(0, 0, 0, 0.95));
+}
+
+.table tbody tr:nth-child(4n+5) {
+  background: linear-gradient(90deg, rgba(255, 102, 0, 0.08), rgba(0, 0, 0, 0.95));
+}
+
+.table tbody tr:nth-child(4n+6) {
+  background: linear-gradient(90deg, rgba(204, 0, 102, 0.08), rgba(0, 0, 0, 0.95));
+}
+
+.table tbody tr:nth-child(4n+7) {
+  background: linear-gradient(90deg, rgba(255, 51, 51, 0.08), rgba(0, 0, 0, 0.95));
+}
+
+/* Score column colorization */
+.table td:last-child {
+  font-weight: 700;
+  background: linear-gradient(135deg, #ff0040, #ff3366, #ff0040);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 1.1em;
+  text-shadow: 0 0 10px rgba(255, 0, 64, 0.5);
+}
+
+/* Challenge difficulty indicators */
+.difficulty-easy {
+  color: #00ff88 !important;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+}
+
+.difficulty-medium {
+  color: #ffaa00 !important;
+  text-shadow: 0 0 10px rgba(255, 170, 0, 0.6);
+}
+
+.difficulty-hard {
+  color: #ff3333 !important;
+  text-shadow: 0 0 10px rgba(255, 51, 51, 0.6);
+}
+
+.difficulty-insane {
+  color: #ff0040 !important;
+  text-shadow: 0 0 10px rgba(255, 0, 64, 0.8);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    text-shadow: 0 0 10px rgba(255, 0, 64, 0.8), 0 0 20px rgba(255, 0, 64, 0.5);
+  }
+  50% { 
+    text-shadow: 0 0 20px rgba(255, 0, 64, 1), 0 0 40px rgba(255, 0, 64, 0.8);
+  }
+}
+
+/* Points badges with color variation */
+.points-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+.points-100 {
+  background: linear-gradient(135deg, #00ff88, #00cc66);
+  color: #000;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+}
+
+.points-200 {
+  background: linear-gradient(135deg, #66ccff, #3399ff);
+  color: #000;
+  box-shadow: 0 0 15px rgba(102, 204, 255, 0.5);
+}
+
+.points-300 {
+  background: linear-gradient(135deg, #ffaa00, #ff8800);
+  color: #000;
+  box-shadow: 0 0 15px rgba(255, 170, 0, 0.5);
+}
+
+.points-400 {
+  background: linear-gradient(135deg, #ff6600, #ff3300);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(255, 102, 0, 0.5);
+}
+
+.points-500 {
+  background: linear-gradient(135deg, #ff0040, #cc0033);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(255, 0, 64, 0.5);
+}
+
+/* Challenge points pill override */
+.challenge-points { 
+  display: inline-block; 
+  padding: 0.15rem 0.5rem; 
+  border-radius: 999px; 
+  font-weight: 800; 
+  letter-spacing: 0.5px; 
+}
+.challenge-points.pts-100 { background: linear-gradient(135deg,#4ecdc4,#45b7d1); color: #001018; box-shadow: 0 0 12px rgba(69,183,209,0.4);} 
+.challenge-points.pts-150 { background: linear-gradient(135deg,#ff9f1a,#ff7a1a); color: #1a0a00; box-shadow: 0 0 12px rgba(255,122,26,0.4);} 
+.challenge-points.pts-200 { background: linear-gradient(135deg,#00ff88,#00cc66); color: #00140a; box-shadow: 0 0 12px rgba(0,255,136,0.4);} 
+.challenge-points.pts-300 { background: linear-gradient(135deg,#ff0040,#cc0033); color: #fff; box-shadow: 0 0 12px rgba(255,0,64,0.4);} 
+
+/* Category color on card stripe */
+.challenge-card.cat-cryptography::before { background: linear-gradient(180deg,#ff0040,#ff3366); }
+.challenge-card.cat-websecurity::before { background: linear-gradient(180deg,#ff7a1a,#ff9f1a); }
+.challenge-card.cat-reverseengineering::before { background: linear-gradient(180deg,#cc0066,#ff0099); }
+.challenge-card.cat-forensics::before { background: linear-gradient(180deg,#00e5ff,#7a00ff); }
+
+/* Category headers with distinct colors */
+.category-crypto { 
+  border-left: 4px solid #ff0040;
+  background: linear-gradient(90deg, rgba(255, 0, 64, 0.12), transparent);
+}
+
+.category-web { 
+  border-left: 4px solid #ff6600;
+  background: linear-gradient(90deg, rgba(255, 102, 0, 0.12), transparent);
+}
+
+.category-pwn { 
+  border-left: 4px solid #cc0066;
+  background: linear-gradient(90deg, rgba(204, 0, 102, 0.12), transparent);
+}
+
+.category-reversing { 
+  border-left: 4px solid #ff3333;
+  background: linear-gradient(90deg, rgba(255, 51, 51, 0.12), transparent);
+}
+
+.category-forensics { 
+  border-left: 4px solid #990033;
+  background: linear-gradient(90deg, rgba(153, 0, 51, 0.12), transparent);
+}
+
+/* Hover effects for challenge cards */
+.challenges-grid .card:nth-child(5n+1):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(255, 0, 64, 0.6), 0 10px 40px rgba(255, 0, 64, 0.3);
+  border-color: #ff3366;
+}
+
+.challenges-grid .card:nth-child(5n+2):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(255, 102, 0, 0.6), 0 10px 40px rgba(255, 102, 0, 0.3);
+  border-color: #ff8833;
+}
+
+.challenges-grid .card:nth-child(5n+3):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(204, 0, 102, 0.6), 0 10px 40px rgba(204, 0, 102, 0.3);
+  border-color: #ff0099;
+}
+
+.challenges-grid .card:nth-child(5n+4):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(255, 51, 51, 0.6), 0 10px 40px rgba(255, 51, 51, 0.3);
+  border-color: #ff6666;
+}
+
+.challenges-grid .card:nth-child(5n+5):hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 30px rgba(153, 0, 51, 0.6), 0 10px 40px rgba(153, 0, 51, 0.3);
+  border-color: #cc0044;
+}
+
+/* Rank column with medal colors */
+.table td:first-child {
+  font-weight: 800;
+  font-size: 1.2em;
+}
+
+.table tbody tr:nth-child(1) td:first-child {
+  color: #ffd700;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+}
+
+.table tbody tr:nth-child(2) td:first-child {
+  color: #c0c0c0;
+  text-shadow: 0 0 15px rgba(192, 192, 192, 0.8);
+}
+
+.table tbody tr:nth-child(3) td:first-child {
+  color: #cd7f32;
+  text-shadow: 0 0 15px rgba(205, 127, 50, 0.8);
+}

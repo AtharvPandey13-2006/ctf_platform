@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CTF hunt | Dashboard</title>
+  <link rel="stylesheet" href="assets/styles/main.css"/>
+  <link rel="stylesheet" href="assets/styles/enhancements.css"/>
+  <!-- Botpress Chatbot -->
+  <script src="https://cdn.botpress.cloud/webchat/v3.5/inject.js" defer></script>
+  <script src="https://files.bpcontent.cloud/2025/08/13/11/20250813112227-QIW4MWU0.js" defer></script>
+  <!-- Fallback styles in case main CSS doesn't load -->
+  <style>
+    /* Fallback CSS Variables */
+    :root {
+      --bg-primary: #0a0e15;
+      --bg-card: #252d3d;
+      --text-primary: #f7fafc;
+      --text-muted: #a0aec0;
+      --accent-primary: #4299e1;
+      --success: #48bb78;
+      --danger: #f56565;
+      --warning: #ed8936;
+      --space-md: 0.75rem;
+      --space-lg: 1rem;
+      --space-xl: 1.25rem;
+      --radius-md: 0.5rem;
+      --transition-base: 250ms ease-in-out;
+    }
+    
+    /* Basic fallback styles */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 20px;
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: var(--accent-primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: transform var(--transition-base);
+      max-width: 300px;
+    }
+    
+    .toast.show {
+      transform: translateX(0);
+    }
+    
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+    
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.botpress.cloud/webchat/v3.4/inject.js"></script>
+  <script src="https://files.bpcontent.cloud/2025/08/13/11/20250813112227-QIW4MWU0.js" defer></script>
+</head>
+<body>
+<!-- Matrix Rain Effect Container -->
+<canvas id="matrix-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.15;"></canvas>
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo"><img src="assets/logo/WhatsApp Image 2026-01-14 at 14.50.09.jpeg" alt=""></div>
+        <h1 class="glitch">CTF hunt</h1>
+      </div>
+      <div class="system-msg" style="font-size: 0.7rem; margin-top: 1rem;">
+        [SYSTEM ONLINE]<br/>
+        ACCESS: GRANTED
+      </div>
+    </div>
+
+    <div class="sidebar-content">
+      <nav class="nav">
+        <a href="index.html" class="nav-item" aria-current="page">
+          <span class="nav-icon">▣</span>
+          [DASHBOARD]
+          <span class="badge live">◉ LIVE</span>
+        </a>
+        <a href="challenges.html" class="nav-item">
+          <span class="nav-icon">⚔</span>
+          [CHALLENGES]
+        </a>
+        <a href="scoreboard.html" class="nav-item">
+          <span class="nav-icon">⚡</span>
+          [SCOREBOARD]
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <a class="button" href="challenges.html">⚡ INITIATE HACK</a>
+      <button id="sign-out" class="button danger mt-md" onclick="handleSignOut(event)">⏻ DISCONNECT</button>
+    </div>
+  </aside>
+  <main class="content">
+    <header class="header">
+      <div class="header-content">
+        <h2 class="mb-sm ascii-text">OPERATOR: <span id="username" style="color: var(--neon-cyan);">LOADING...</span></h2>
+        <div class="badge live">◉ SECURITY CTF // LIVE EVENT // STATUS: ACTIVE</div>
+      </div>
+      <form class="searchbar" method="get" action="/search">
+        <input 
+          name="q" 
+          class="search-input" 
+          placeholder=">>> SEARCH: CHALLENGES | CATEGORIES | TAGS..." 
+          aria-label="Search"/>
+        <button type="submit" class="button secondary">EXECUTE</button>
+      </form>
+    </header>
+
+    <section class="grid grid-4 mb-xl">
+      <article class="card kpi-card neon-border">
+        <div class="kpi-label" style="margin-bottom: 0.5rem; color: var(--text-muted);">[POINTS_TOTAL]</div>
+        <div class="kpi-value" id="points">
+          <div class="loading-spinner"></div>
+        </div>
+      </article>
+      <article class="card kpi-card neon-border">
+        <div class="kpi-label" style="margin-bottom: 0.5rem; color: var(--text-muted);">[RANK_CURRENT]</div>
+        <div class="kpi-value" id="rank" style="color: var(--neon-cyan);">
+          <div class="loading-spinner"></div>
+        </div>
+      </article>
+      <article class="card kpi-card neon-border">
+        <div class="kpi-label" style="margin-bottom: 0.5rem; color: var(--text-muted);">[SOLVED_TOTAL]</div>
+        <div class="kpi-value" id="solved" style="color: var(--neon-yellow);">
+          <div class="loading-spinner"></div>
+        </div>
+      </article>
+      <article class="card kpi-card neon-border">
+        <div class="kpi-label" style="margin-bottom: 0.5rem; color: var(--text-muted);">[TIME_LEFT]</div>
+        <div class="kpi-value" id="time-left" style="color: var(--danger);">03:18:42</div>
+      </article>
+    </section>
+
+    <section class="card mb-xl">
+      <h3 class="mb-lg ascii-text">⚡ [QUICK_ACCESS_TERMINAL]</h3>
+      <div class="grid grid-3">
+        <a href="challenges.html" class="button">
+          >>> VIEW CHALLENGES
+        </a>
+        <a href="scoreboard.html" class="button secondary">
+          >>> LEADERBOARD
+        </a>
+        <button id="refresh-stats" class="button secondary" onclick="handleRefreshStats()">
+          >>> REFRESH DATA
+        </button>
+      </div>
+    </section>
+    
+    <!-- System Status Section -->
+    <section class="card mb-xl" style="border-color: var(--neon-cyan);">
+      <h3 class="mb-lg ascii-text" style="color: var(--neon-cyan);">⚙ [SYSTEM_STATUS]</h3>
+      <div style="font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.8;">
+        <div style="color: var(--success);">✓ Network Connection: ESTABLISHED</div>
+        <div style="color: var(--success);">✓ Security Protocol: ACTIVE</div>
+        <div style="color: var(--success);">✓ Challenge Server: ONLINE</div>
+        <div style="color: var(--neon-yellow);">⚠ Encryption Level: MAXIMUM</div>
+        <div style="color: var(--success);">✓ Data Stream: ENCRYPTED</div>
+      </div>
+    </section>
+
+    <footer class="footer" style="font-family: var(--font-mono); border-top: 1px solid var(--accent-primary); padding-top: 1rem;">
+      <div style="color: var(--text-muted);">
+        [SYSTEM_INFO] © 2025 CTF hunt Platform v3.7.1 // Build: #4096 // Status: OPERATIONAL
+      </div>
+      <div style="color: var(--success); font-size: 0.75rem; margin-top: 0.5rem;">
+        >>> Remember: Hack Ethically. Break Systems. Build Better. ⚡
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// Startup Animation
+function showStartupAnimation() {
+  const startupMessages = [
+    'INITIALIZING SYSTEM...',
+    'LOADING SECURITY PROTOCOLS...',
+    'ESTABLISHING ENCRYPTED CONNECTION...',
+    'ACCESSING DATABASE...',
+    'AUTHENTICATION SUCCESSFUL...',
+    'WELCOME TO CTF hunt'
+  ];
+  
+  let messageIndex = 0;
+  const usernameElement = document.querySelector('#username');
+  
+  if (usernameElement) {
+    function showNextMessage() {
+      if (messageIndex < startupMessages.length) {
+        usernameElement.textContent = startupMessages[messageIndex];
+        usernameElement.style.color = 'var(--neon-cyan)';
+        messageIndex++;
+        setTimeout(showNextMessage, 300);
+      } else {
+        // After startup animation, load actual user data
+        setTimeout(() => {
+          loadUserData();
+        }, 500);
+      }
+    }
+    showNextMessage();
+  } else {
+    loadUserData();
+  }
+}
+
+// Enhanced UI interactions and functionality with proper error handling
+document.addEventListener("DOMContentLoaded", () => {
+  console.log(">>> SYSTEM BOOTING...");
+  console.log(">>> DOM LOADED");
+  console.log(">>> INITIALIZING DASHBOARD...");
+  
+  // Initialize all functionality
+  initializeEventListeners();
+  
+  // Show startup animation before loading data
+  showStartupAnimation();
+});
+
+function initializeEventListeners() {
+  // Event listeners now use inline onclick handlers
+  console.log(">>> EVENT HANDLERS INITIALIZED");
+}
+
+function handleSignOut(e) {
+  e.preventDefault();
+  
+  const signOutBtn = e.target;
+  const originalText = signOutBtn.textContent;
+  
+  // Add loading state
+  signOutBtn.classList.add("loading");
+  signOutBtn.textContent = "⏳ DISCONNECTING...";
+  signOutBtn.disabled = true;
+  
+  setTimeout(() => {
+    try {
+      localStorage.removeItem("username");
+      localStorage.removeItem("email");
+      showToast("⚡ Session terminated successfully!", "success");
+      
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1000);
+    } catch (error) {
+      console.error("Error during sign out:", error);
+      signOutBtn.classList.remove("loading");
+      signOutBtn.textContent = originalText;
+      signOutBtn.disabled = false;
+      showToast("❌ Error disconnecting. Try again.", "error");
+    }
+  }, 500);
+}
+
+function handleRefreshStats() {
+  const refreshBtn = document.querySelector("#refresh-stats");
+  if (!refreshBtn) return;
+  
+  const originalText = refreshBtn.textContent;
+  
+  refreshBtn.classList.add("loading");
+  refreshBtn.textContent = "⟳ REFRESHING...";
+  refreshBtn.disabled = true;
+  
+  // Refresh the data
+  loadUserData().finally(() => {
+    refreshBtn.classList.remove("loading");
+    refreshBtn.textContent = originalText;
+    refreshBtn.disabled = false;
+    showToast("✓ Data refreshed successfully!", "success");
+  });
+}
+
+// Toast notification function
+function showToast(message, type = 'info') {
+  try {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : 'i';
+    const prefix = type === 'success' ? '[SUCCESS]' : type === 'error' ? '[ERROR]' : '[INFO]';
+    
+    toast.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.75rem; font-family: 'Courier New', monospace;">
+        <span style="font-size: 1.2rem; font-weight: bold;">${icon}</span>
+        <div>
+          <div style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.2rem;">${prefix}</div>
+          <div>${message}</div>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.classList.add('show'), 100);
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          document.body.removeChild(toast);
+        }
+      }, 300);
+    }, 3000);
+  } catch (error) {
+    console.error("Error showing toast:", error);
+  }
+}
+
+// Enhanced user data loading with better UX and error handling
+async function loadUserData() {
+  try {
+    // Check if user is logged in
+    const email = localStorage.getItem("email");
+    if (!email) {
+      console.log("No email found, redirecting to login");
+      window.location.href = "../login.html";
+      return;
+    }
+
+    console.log("Loading user data for:", email);
+
+    // Get DOM elements with null checks
+    const username = document.querySelector("#username");
+    const points = document.querySelector("#points");
+    const rank = document.querySelector("#rank");
+    const solved = document.querySelector("#solved");
+
+    if (!username || !points || !rank || !solved) {
+      console.error("Required DOM elements not found:", {
+        username: !!username,
+        points: !!points,
+        rank: !!rank,
+        solved: !!solved
+      });
+      
+      // Show fallback content for missing elements
+      const fallbackElements = [
+        { element: username, value: "Guest User" },
+        { element: points, value: "0" },
+        { element: rank, value: "#-" },
+        { element: solved, value: "0" }
+      ];
+      
+      fallbackElements.forEach(({ element, value }) => {
+        if (element) {
+          element.textContent = value;
+        }
+      });
+      
+      return;
+    }
+
+    // Make API request
+    const response = await fetch("http://localhost:8000/dashboard/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "email": email })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log('User data loaded:', data);
+
+    // Update localStorage
+    if (data.username) {
+      localStorage.setItem("username", data.username);
+    }
+    
+    // Update UI elements safely with typing effect
+    if (username) {
+      const displayName = data.username || 'Guest User';
+      // Use typing effect for username
+      typeWriter(username, displayName.toUpperCase(), 80);
+    }
+    
+    // Animate number changes
+    if (points) {
+      animateNumber(points, data.score || 0);
+    }
+    if (rank) {
+      animateText(rank, `#${data.rank || '-'}`);
+    }
+    if (solved) {
+      animateNumber(solved, data.solved || 0);
+    }
+
+    // Start auto-refresh after successful load
+    startAutoRefresh();
+
+  } catch (err) {
+    console.error("Error loading user data:", err);
+    showToast("Failed to load user data. Using offline mode.", "error");
+    
+    // Show fallback data safely
+    const username = document.querySelector("#username");
+    const points = document.querySelector("#points");
+    const rank = document.querySelector("#rank");
+    const solved = document.querySelector("#solved");
+
+    if (username) username.textContent = localStorage.getItem("username") || "Guest User";
+    if (points) points.textContent = "0";
+    if (rank) rank.textContent = "#-";
+    if (solved) solved.textContent = "0";
+  }
+}
+
+// Animate number changes with null checks
+function animateNumber(element, targetValue) {
+  if (!element) return;
+  
+  try {
+    const currentValue = parseInt(element.textContent) || 0;
+    const increment = Math.ceil((targetValue - currentValue) / 20);
+    
+    if (increment === 0) {
+      element.textContent = targetValue;
+      return;
+    }
+    
+    let currentNum = currentValue;
+    const interval = setInterval(() => {
+      currentNum += increment;
+      if ((increment > 0 && currentNum >= targetValue) || (increment < 0 && currentNum <= targetValue)) {
+        currentNum = targetValue;
+        clearInterval(interval);
+      }
+      element.textContent = currentNum;
+    }, 50);
+  } catch (error) {
+    console.error("Error animating number:", error);
+    element.textContent = targetValue;
+  }
+}
+
+// Animate text changes with null checks
+function animateText(element, newText) {
+  if (!element) return;
+  
+  try {
+    element.style.opacity = '0.5';
+    setTimeout(() => {
+      element.textContent = newText;
+      element.style.opacity = '1';
+    }, 200);
+  } catch (error) {
+    console.error("Error animating text:", error);
+    element.textContent = newText;
+  }
+}
+
+// Countdown Timer for Time Remaining
+function startCountdown() {
+  const timeLeftElement = document.querySelector('#time-left');
+  if (!timeLeftElement) return;
+  
+  // Set initial time (3 hours 18 minutes in seconds)
+  let totalSeconds = (3 * 3600) + (18 * 60) + 42;
+  
+  function updateTimer() {
+    if (totalSeconds <= 0) {
+      timeLeftElement.textContent = '00:00:00';
+      timeLeftElement.style.color = 'var(--danger)';
+      return;
+    }
+    
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    
+    const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    timeLeftElement.textContent = timeString;
+    
+    // Change color based on time remaining
+    if (totalSeconds < 600) { // Less than 10 minutes
+      timeLeftElement.style.color = 'var(--danger)';
+      timeLeftElement.style.animation = 'pulse-badge 1s infinite';
+    } else if (totalSeconds < 1800) { // Less than 30 minutes
+      timeLeftElement.style.color = 'var(--warning)';
+    } else {
+      timeLeftElement.style.color = 'var(--danger)';
+    }
+    
+    totalSeconds--;
+  }
+  
+  updateTimer(); // Initial call
+  setInterval(updateTimer, 1000); // Update every second
+}
+
+// Auto-refresh functionality
+let refreshInterval;
+function startAutoRefresh() {
+  // Clear existing interval
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+  
+  // Start new interval
+  refreshInterval = setInterval(() => {
+    console.log("Auto-refreshing user data...");
+    loadUserData();
+  }, 60000); // Refresh every 60 seconds (reduced frequency)
+  
+  // Start countdown timer
+  startCountdown();
+}
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+});
+
+// Handle network errors gracefully
+window.addEventListener('online', () => {
+  console.log("Network restored, reloading data...");
+  showToast("Connection restored! 🌐", "success");
+  loadUserData();
+});
+
+window.addEventListener('offline', () => {
+  console.log("Network lost");
+  showToast("Connection lost. Working in offline mode. 📡", "error");
+});
+
+// Matrix Rain Effect
+const canvas = document.getElementById('matrix-canvas');
+if (canvas) {
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+  const charArray = chars.split('');
+  
+  const fontSize = 14;
+  const columns = canvas.width / fontSize;
+  const drops = Array(Math.floor(columns)).fill(1);
+  
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#00ff41';
+    ctx.font = fontSize + 'px monospace';
+    
+    for (let i = 0; i < drops.length; i++) {
+      const text = charArray[Math.floor(Math.random() * charArray.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  
+  setInterval(drawMatrix, 35);
+  
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+// Typing effect for username
+function typeWriter(element, text, speed = 50) {
+  if (!element) return;
+  let i = 0;
+  element.textContent = '';
+  
+  function type() {
+    if (i < text.length) {
+      element.textContent += text.charAt(i);
+      i++;
+      setTimeout(type, speed);
+    }
+  }
+  type();
+}
+
+// Add glitch effect on hover to cards
+setTimeout(() => {
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.style.animation = 'glitch-main 0.3s 1';
+    });
+    card.addEventListener('animationend', () => {
+      card.style.animation = '';
+    });
+  });
+}, 1000);
+
+// Keyboard shortcuts for hacker feel
+document.addEventListener('keydown', (e) => {
+  // Ctrl/Cmd + R for refresh stats
+  if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+    e.preventDefault();
+    const refreshBtn = document.querySelector('#refresh-stats');
+    if (refreshBtn) {
+      refreshBtn.click();
+      showToast('⚡ Manual refresh triggered', 'info');
+    }
+  }
+  
+  // Escape key to show help
+  if (e.key === 'Escape') {
+    showToast('💡 Shortcuts: Ctrl+R (Refresh) | Ctrl+H (Challenges)', 'info');
+  }
+  
+  // Ctrl/Cmd + H for challenges
+  if ((e.ctrlKey || e.metaKey) && e.key === 'h') {
+    e.preventDefault();
+    window.location.href = 'challenges.html';
+  }
+});
+
+// Console Easter Egg
+console.log('%c╔══════════════════════════════════════╗', 'color: #00ff41; font-family: monospace;');
+console.log('%c║   CTF hunt Security Platform v3.7   ║', 'color: #00ff41; font-family: monospace; font-weight: bold;');
+console.log('%c╚══════════════════════════════════════╝', 'color: #00ff41; font-family: monospace;');
+console.log('%c>>> ACCESS GRANTED', 'color: #00ffff; font-family: monospace;');
+console.log('%c>>> WELCOME OPERATOR', 'color: #00ff41; font-family: monospace;');
+console.log('%c>>> TYPE help() FOR COMMANDS', 'color: #00ff41; font-family: monospace;');
+
+// Console command helper
+window.help = function() {
+  console.log('%c╔══════════════════════════════════════╗', 'color: #00ff41; font-family: monospace;');
+  console.log('%c║         AVAILABLE COMMANDS          ║', 'color: #00ff41; font-family: monospace; font-weight: bold;');
+  console.log('%c╚══════════════════════════════════════╝', 'color: #00ff41; font-family: monospace;');
+  console.log('%chelp()           - Show this help menu', 'color: #00ffff; font-family: monospace;');
+  console.log('%cstatus()         - Show system status', 'color: #00ffff; font-family: monospace;');
+  console.log('%crefresh()        - Refresh dashboard data', 'color: #00ffff; font-family: monospace;');
+  console.log('%cchallenges()     - Navigate to challenges', 'color: #00ffff; font-family: monospace;');
+  console.log('%clogout()         - Sign out', 'color: #00ffff; font-family: monospace;');
+};
+
+window.status = function() {
+  console.log('%c[SYSTEM STATUS]', 'color: #00ff41; font-weight: bold; font-family: monospace;');
+  console.log('%c✓ Network: CONNECTED', 'color: #00ff41; font-family: monospace;');
+  console.log('%c✓ Security: ACTIVE', 'color: #00ff41; font-family: monospace;');
+  console.log('%c✓ Database: ONLINE', 'color: #00ff41; font-family: monospace;');
+};
+
+window.refresh = function() {
+  const refreshBtn = document.querySelector('#refresh-stats');
+  if (refreshBtn) refreshBtn.click();
+  console.log('%c>>> REFRESHING DATA...', 'color: #00ffff; font-family: monospace;');
+};
+
+window.challenges = function() {
+  window.location.href = 'challenges.html';
+};
+
+window.logout = function() {
+  const signOutBtn = document.querySelector('#sign-out');
+  if (signOutBtn) signOutBtn.click();
+  console.log('%c>>> DISCONNECTING...', 'color: #ff0040; font-family: monospace;');
+};
+</script>
+
+<script>
+// Wait for Botpress to load
+function initBotpress() {
+  if (window.botpressWebChat) {
+    console.log('✅ Botpress loaded successfully');
+    return true;
+  }
+  return false;
+}
+
+// Global variable to track pending chat retry
+let pendingChatRetry = null;
+
+// Retry loading Botpress
+let botpressRetries = 0;
+const botpressInterval = setInterval(() => {
+  if (initBotpress()) {
+    clearInterval(botpressInterval);
+  } else if (botpressRetries++ > 20) {
+    console.warn('⚠️ Botpress failed to load after retries');
+    clearInterval(botpressInterval);
+  }
+}, 500);
+
+// Open chat function with proper error handling (no infinite loops)
+function openChat() {
+  try {
+    // Clear any pending retries to prevent stacking
+    if (pendingChatRetry) {
+      clearTimeout(pendingChatRetry);
+      pendingChatRetry = null;
+    }
+
+    // Check if Botpress is available
+    if (window.botpressWebChat) {
+      console.log('Opening Botpress chat...');
+      // Botpress v3.5+ API
+      if (typeof window.botpressWebChat.sendEvent === 'function') {
+        window.botpressWebChat.sendEvent({ type: 'show' });
+      } else if (typeof window.botpressWebChat.toggle === 'function') {
+        window.botpressWebChat.toggle();
+      } else {
+        // Try the configuration object method
+        window.botpressWebChat.send({ type: 'show' });
+      }
+      console.log('✅ Chat opened successfully');
+    } else {
+      console.warn('⚠️ Botpress not loaded yet, retrying...');
+      // Only retry once, don't create infinite loops
+      pendingChatRetry = setTimeout(() => {
+        if (window.botpressWebChat) {
+          openChat(); // Retry once more
+        } else {
+          console.error('❌ Botpress failed to load');
+          showChatNotification('💬 Chat service unavailable. Please refresh the page.');
+        }
+      }, 2000);
+    }
+  } catch (error) {
+    console.error('❌ Chat error:', error);
+    showChatNotification('💬 Chat service temporarily unavailable');
+  }
+}
+
+// Show notification if chat fails
+function showChatNotification(message) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position: fixed; top: 20px; right: 20px; background: rgba(0, 255, 255, 0.95); color: #000; padding: 1rem 1.5rem; border-radius: 8px; z-index: 10000; font-family: monospace; box-shadow: 0 4px 20px rgba(0, 255, 255, 0.5); font-weight: bold;';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// Log Botpress availability
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (window.botpressWebChat) {
+      console.log('✅ Botpress is available:', window.botpressWebChat);
+    } else {
+      console.warn('⚠️ Botpress still not available after page load');
+    }
+  }, 2000);
+});
+</script>
+</body>
+</html>

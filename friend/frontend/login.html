@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CTF hunt | ACCESS_TERMINAL</title>
+  <link rel="stylesheet" href="assets/styles/main.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.botpress.cloud/webchat/v3.4/inject.js"></script>
+  <script src="https://files.bpcontent.cloud/2025/08/13/11/20250813112227-QIW4MWU0.js" defer></script>
+  <style>
+    * {
+      font-family: 'Source Code Pro', 'Courier New', monospace;
+    }
+    
+    .auth-layout {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #000000 0%, #1a0000 25%, #0a0010 50%, #100008 75%, #000000 100%);
+      padding: var(--space-xl);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Cyberpunk Grid Effect */
+    .auth-layout::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 64, 0.06) 2px, rgba(255, 0, 64, 0.06) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255, 102, 0, 0.05) 2px, rgba(255, 102, 0, 0.05) 4px),
+        repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(204, 0, 102, 0.04) 2px, rgba(204, 0, 102, 0.04) 4px);
+      opacity: 0.6;
+      animation: scan 8s linear infinite;
+    }
+    
+    @keyframes scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(20px); }
+    }
+    
+    @keyframes color-shift {
+      0% { background-position: 0% center; }
+      100% { background-position: 300% center; }
+    }
+    
+    @keyframes border-color-shift {
+      0% { border-bottom-color: #ff0040; }
+      25% { border-bottom-color: #ff6600; }
+      50% { border-bottom-color: #cc0066; }
+      75% { border-bottom-color: #ff3333; }
+      100% { border-bottom-color: #ff0040; }
+    }
+    
+    /* Glitch Effect */
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-2px, 2px); }
+      40% { transform: translate(-2px, -2px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(2px, -2px); }
+      100% { transform: translate(0); }
+    }
+    
+    @keyframes neon-glow {
+      0%, 100% { 
+        box-shadow: 0 0 10px #ff0040, 0 0 20px #ff0040, 0 0 30px rgba(255, 0, 64, 0.6), 0 0 50px rgba(255, 0, 64, 0.4);
+      }
+      25% {
+        box-shadow: 0 0 15px #ff6600, 0 0 30px #ff6600, 0 0 45px rgba(255, 102, 0, 0.7), 0 0 70px rgba(255, 102, 0, 0.5);
+      }
+      50% { 
+        box-shadow: 0 0 20px #cc0066, 0 0 40px #cc0066, 0 0 60px rgba(204, 0, 102, 0.9), 0 0 100px rgba(204, 0, 102, 0.5);
+      }
+      75% {
+        box-shadow: 0 0 15px #ff3333, 0 0 30px #ff3333, 0 0 45px rgba(255, 51, 51, 0.7), 0 0 70px rgba(255, 51, 51, 0.5);
+      }
+    }
+
+    .auth-container {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(10, 0, 0, 0.95);
+      backdrop-filter: blur(15px);
+      border: 3px solid #ff0040;
+      border-radius: 8px;
+      box-shadow: 
+        0 0 25px rgba(255, 0, 64, 0.5),
+        0 0 50px rgba(255, 102, 0, 0.3),
+        0 0 75px rgba(204, 0, 102, 0.3),
+        inset 0 0 60px rgba(255, 0, 64, 0.1);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      animation: neon-glow 4s ease-in-out infinite;
+    }
+
+    .auth-container::before {
+      content: '╔════════════════════════════════════════════════════════════╗';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      background: linear-gradient(90deg, rgba(255, 0, 64, 0.2), rgba(255, 102, 0, 0.18), rgba(204, 0, 102, 0.18), rgba(255, 0, 64, 0.2));
+      color: #ff0040;
+      font-size: 10px;
+      text-align: center;
+      letter-spacing: 0;
+      font-family: 'Courier New', monospace;
+      border-bottom: 2px solid #ff0040;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: border-color-shift 6s linear infinite;
+    }
+    
+    .auth-container::after {
+      content: '╚════════════════════════════════════════════════════════════╝';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      background: linear-gradient(90deg, rgba(204, 0, 102, 0.18), rgba(255, 51, 51, 0.18), rgba(255, 102, 0, 0.2), rgba(255, 0, 64, 0.2));
+      color: #ff0033;
+      font-size: 10px;
+      text-align: center;
+      letter-spacing: 0;
+      font-family: 'Courier New', monospace;
+      border-top: 2px solid #ff0040;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: border-color-shift 6s linear infinite reverse;
+    }
+
+    .auth-header {
+      text-align: center;
+      padding: 3rem var(--space-3xl) var(--space-2xl);
+      background: linear-gradient(180deg, rgba(10, 0, 0, 0.95), rgba(15, 0, 0, 0.9));
+      border-bottom: 2px solid #ff0040;
+    }
+
+    .auth-brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+
+    .auth-brand-logo {
+      font-size: 3rem;
+      background: linear-gradient(135deg, #ff0040 0%, #ff6600 25%, #cc0066 50%, #ff3333 75%, #ff0040 100%);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: glitch 3s infinite, color-shift 8s linear infinite;
+      font-weight: bold;
+      filter: drop-shadow(0 0 15px rgba(255, 0, 64, 0.7)) drop-shadow(0 0 10px rgba(255, 102, 0, 0.5));
+    }
+    
+    @keyframes rainbow {
+      to { background-position: 200% center; }
+    }
+
+    .auth-title {
+      font-size: 1.75rem;
+      margin-bottom: var(--space-md);
+      background: linear-gradient(135deg, #ff0040, #ff6600, #cc0066, #ff3333, #ff0040);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      letter-spacing: 4px;
+      font-family: 'Source Code Pro', monospace;
+      animation: glitch 5s infinite, color-shift 10s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(255, 0, 64, 0.6)) drop-shadow(0 0 8px rgba(255, 102, 0, 0.4));
+    }
+
+    .auth-subtitle {
+      background: linear-gradient(90deg, #ff0040, #ff6600, #cc0066, #ff3333);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.875rem;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+      filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.5));
+      animation: color-shift 6s linear infinite;
+    }
+    
+    .terminal-line {
+      color: #ff6600;
+      font-size: 0.75rem;
+      margin: 4px 0;
+      opacity: 0.8;
+      text-shadow: 0 0 5px rgba(255, 102, 0, 0.6);
+    }
+    
+    .terminal-line::before {
+      content: '> ';
+      color: #cc0066;
+      text-shadow: 0 0 5px rgba(204, 0, 102, 0.7);
+    }
+
+    .auth-body {
+      padding: var(--space-3xl);
+      background: linear-gradient(180deg, rgba(10, 0, 0, 0.8), rgba(15, 0, 0, 0.7));
+    }
+
+    .form-floating {
+      position: relative;
+      margin-bottom: var(--space-xl);
+    }
+
+    .form-floating input {
+      width: 100%;
+      padding: var(--space-lg) var(--space-lg);
+      background: rgba(10, 0, 0, 0.9);
+      border: 2px solid #ff0040;
+      border-radius: 6px;
+      color: #ff0040;
+      font-size: var(--font-size-base);
+      transition: all var(--transition-base);
+      font-family: 'Source Code Pro', monospace;
+      box-shadow: inset 0 0 25px rgba(255, 0, 64, 0.08);
+    }
+
+    .form-floating input:focus {
+      outline: none;
+      border-color: #ff0033;
+      box-shadow: 
+        0 0 20px rgba(255, 0, 64, 0.5),
+        0 0 35px rgba(255, 0, 51, 0.4),
+        0 0 45px rgba(204, 0, 51, 0.3),
+        inset 0 0 30px rgba(255, 0, 64, 0.12);
+      background: rgba(15, 0, 0, 0.95);
+    }
+    
+    .form-floating input::placeholder {
+      color: rgba(255, 0, 64, 0.4);
+    }
+
+    .form-floating label {
+      position: absolute;
+      top: 50%;
+      left: var(--space-lg);
+      transform: translateY(-50%);
+      color: rgba(255, 0, 64, 0.7);
+      pointer-events: none;
+      transition: all var(--transition-base);
+      font-weight: 500;
+      font-family: 'Source Code Pro', monospace;
+    }
+    
+    .form-floating label::before {
+      content: '>>> ';
+      background: linear-gradient(90deg, #ff0033, #cc0033);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .form-floating input:focus + label,
+    .form-floating input:not(:placeholder-shown) + label {
+      top: var(--space-sm);
+      transform: translateY(0);
+      font-size: var(--font-size-sm);
+      background: linear-gradient(135deg, #ff0040, #ff0033, #cc0033);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+      filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.6));
+    }
+    
+    .button {
+      background: linear-gradient(135deg, rgba(255, 0, 64, 0.2), rgba(204, 0, 51, 0.2), rgba(255, 0, 51, 0.2)) !important;
+      border: 2px solid #ff0040 !important;
+      color: #ff0040 !important;
+      text-shadow: 0 0 12px rgba(255, 0, 64, 0.8), 0 0 12px rgba(255, 0, 51, 0.5);
+      font-weight: 700;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    
+    .button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 0, 64, 0.4), rgba(255, 0, 51, 0.4), rgba(204, 0, 51, 0.4), transparent);
+      transition: left 0.6s ease;
+    }
+    
+    .button:hover {
+      background: linear-gradient(135deg, rgba(255, 0, 64, 0.3), rgba(255, 102, 0, 0.3), rgba(204, 0, 102, 0.3)) !important;
+      box-shadow: 
+        0 0 30px rgba(255, 0, 64, 0.6), 
+        0 0 40px rgba(255, 102, 0, 0.5), 
+        0 0 50px rgba(204, 0, 102, 0.4),
+        inset 0 0 25px rgba(255, 0, 64, 0.2);
+      transform: translateY(-3px);
+      color: #ff6600 !important;
+    }
+    
+    .button:hover::before {
+      left: 100%;
+    }
+
+    .auth-footer {
+      padding: var(--space-2xl) var(--space-3xl) 2.5rem;
+      text-align: center;
+      border-top: 2px solid #ff0040;
+      background: linear-gradient(180deg, rgba(10, 0, 0, 0.8), rgba(15, 0, 0, 0.9));
+    }
+
+    .auth-footer p {
+      color: rgba(255, 0, 64, 0.8);
+      margin: 0;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.875rem;
+    }
+
+    .auth-footer a {
+      background: linear-gradient(135deg, #ff0040, #ff0033, #cc0033);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      position: relative;
+      filter: drop-shadow(0 0 10px rgba(255, 0, 64, 0.5));
+    }
+
+    .auth-footer a:hover {
+      filter: drop-shadow(0 0 20px rgba(255, 0, 64, 0.9));
+      animation: glitch 0.3s infinite;
+    }
+    
+    .forgot-password-link {
+      background: linear-gradient(90deg, #ff0040, #ff0033, #cc0033) !important;
+      background-size: 200% auto;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      background-clip: text;
+      font-size: 0.75rem !important;
+      font-family: 'Source Code Pro', monospace;
+      letter-spacing: 1px;
+      filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.6));
+    }
+    
+    .forgot-password-link:hover {
+      filter: drop-shadow(0 0 15px rgba(255, 0, 64, 0.9));
+    }
+    
+    input[type="checkbox"] {
+      accent-color: #ff0040;
+      filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.7));
+    }
+    
+    .admin-label {
+      background: linear-gradient(90deg, #ff0040, #ff0033, #cc0033);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.8rem;
+      font-family: 'Source Code Pro', monospace;
+      letter-spacing: 1px;
+    }
+    
+    /* Scanline effect */
+    @keyframes scanline {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+    
+    .auth-container .scanline {
+      position: absolute;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(to bottom, 
+        transparent, 
+        rgba(255, 0, 255, 0.6), 
+        rgba(0, 255, 255, 0.4), 
+        rgba(255, 105, 180, 0.6), 
+        transparent);
+      animation: scanline 4s linear infinite;
+      pointer-events: none;
+      z-index: 1000;
+      filter: blur(1px);
+    }
+    
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background: linear-gradient(90deg, rgba(255, 0, 64, 0.15), rgba(204, 0, 51, 0.15), rgba(255, 0, 51, 0.15));
+      border: 2px solid #ff0040;
+      font-size: 0.75rem;
+      background: linear-gradient(90deg, #ff0040, #ff0033, #cc0033);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      border-radius: 4px;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #ff0040, #ff0033, #cc0033);
+      background-size: 200% auto;
+      border-radius: 50%;
+      animation: statusPulse 2s ease-in-out infinite;
+      box-shadow: 
+        0 0 15px #ff0040, 
+        0 0 20px rgba(255, 0, 51, 0.5),
+        0 0 25px rgba(204, 0, 51, 0.5);
+    }
+    
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    
+    .form-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      z-index: 1;
+      opacity: 0.6;
+    }
+    
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-xl);
+    }
+    
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: rgba(255, 0, 64, 0.7);
+      font-size: 0.8rem;
+      font-family: 'Source Code Pro', monospace;
+      letter-spacing: 1px;
+    }
+    
+    .forgot-link {
+      background: linear-gradient(90deg, #ff0040, #ff0033, #cc0033);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.75rem;
+      font-family: 'Source Code Pro', monospace;
+      letter-spacing: 1px;
+      text-decoration: none;
+      filter: drop-shadow(0 0 8px rgba(255, 0, 64, 0.6));
+    }
+    
+    .forgot-link:hover {
+      filter: drop-shadow(0 0 15px rgba(255, 105, 180, 0.9)) drop-shadow(0 0 15px rgba(255, 165, 0, 0.9));
+      animation: glitch 0.3s infinite, rainbow 2s linear infinite;
+    }
+  </style>
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-container">
+    <div class="scanline"></div>
+    <div class="auth-header">
+      <div class="auth-brand">
+        <div class="auth-brand-logo">⚡ CTF hunt ⚡</div>
+      </div>
+      <h1 class="auth-title">[ ACCESS_REQUIRED ]</h1>
+      <div class="terminal-line">Initializing secure connection...</div>
+      <div class="terminal-line">Establishing encrypted tunnel...</div>
+      <div class="terminal-line">Authentication protocol: ACTIVE</div>
+      <p class="auth-subtitle" style="margin-top: 1rem;">>>> ENTER CREDENTIALS TO PROCEED</p>
+    </div>
+
+    <div class="auth-body">
+      <form id="loginForm">
+        <div class="form-floating">
+          <input type="email" id="email" name="email" placeholder=" " required onblur="validateEmail()"/>
+          <label for="email">EMAIL_ADDRESS</label>
+        </div>
+
+        <div class="form-floating">
+          <input type="password" id="password" name="password" placeholder=" " required oninput="validatePassword()"/>
+          <label for="password">PASSWORD_KEY</label>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+          <label style="display: flex; align-items: center; gap: var(--space-sm); cursor: pointer;">
+            <input type="checkbox" id="adminLogin" style="margin: 0;" onchange="toggleAdminMode()"/>
+            <span class="admin-label">🛡️ ROOT_ACCESS</span>
+          </label>
+          <a href="#" onclick="handleForgotPassword(event)" class="forgot-password-link">
+            [RESET_KEY]
+          </a>
+        </div>
+
+        <button type="submit" id="loginBtn" class="button">
+          >>> INITIALIZE_ACCESS
+        </button>
+      </form>
+    </div>
+
+    <div class="auth-footer">
+      <p>[ NEW_USER? <a href="sign-up.html">>> REGISTER_ACCOUNT</a> ]</p>
+      <div style="margin-top: 0.5rem; font-size: 0.7rem; color: rgba(0, 255, 65, 0.4);">
+        © 2025 CTF hunt PLATFORM v3.7.1 // SECURE_CONNECTION: ESTABLISHED
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Enhanced login functionality with better UX and error handling
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("Login page loaded, initializing...");
+  
+  // Initialize form handler with inline handler
+  const loginForm = document.querySelector("#loginForm");
+  if (loginForm) {
+    loginForm.addEventListener("submit", handleLogin);
+  }
+  
+  // Add shake animation styles
+  const shakeCSS = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  `;
+  const style = document.createElement('style');
+  style.textContent = shakeCSS;
+  document.head.appendChild(style);
+});
+
+async function handleLogin(e) {
+  e.preventDefault();
+
+  const loginBtn = document.querySelector("#loginBtn");
+  const emailInput = document.querySelector("#email");
+  const passwordInput = document.querySelector("#password");
+  const adminCheckbox = document.querySelector("#adminLogin");
+  
+  if (!loginBtn || !emailInput || !passwordInput) {
+    console.error("Required form elements not found");
+    return;
+  }
+  
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  const isAdminLogin = adminCheckbox ? adminCheckbox.checked : false;
+
+  // Validation
+  if (isAdminLogin) {
+    // Admin only needs password
+    if (!password) {
+      showToast("Please enter admin password", "error");
+      return;
+    }
+  } else {
+    // Regular user needs both email and password
+    if (!email || !password) {
+      showToast("Please fill in all fields", "error");
+      return;
+    }
+  }
+
+  // Loading state
+  loginBtn.classList.add("loading");
+  loginBtn.textContent = isAdminLogin ? "Authenticating admin..." : "Signing in...";
+  loginBtn.disabled = true;
+
+  try {
+    if (isAdminLogin) {
+      // Admin authentication
+      const response = await fetch("http://localhost:8000/authentication/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+
+      const data = await response.json();
+      console.log("Admin login response:", data);
+
+        if (response.ok && data.isAdmin && data.message === "admin logged in successfully") {
+        localStorage.setItem("adminAuthenticated", "true");
+        localStorage.setItem("username", "Administrator");
+        
+        showToast("Admin authentication successful! 🛡️", "success");
+        
+          setTimeout(() => {
+            window.location.href = "admin.html";
+          }, 1500);
+      } else {
+        throw new Error(data.Message || data.message || "Admin authentication failed");
+      }
+    } else {
+      // Regular user authentication
+      const response = await fetch("http://localhost:8000/authentication/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+      console.log("Login response:", data);
+
+      if (response.ok && data.message === "user logged in succesfully") {
+        localStorage.setItem("email", email);
+        
+        showToast("Login successful! Welcome back! 🎉", "success");
+        
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 1500);
+      } else {
+        throw new Error(data.Message || data.message || "Login failed");
+      }
+    }
+  } catch (err) {
+    console.error("Login error:", err);
+    showToast(`Login failed: ${err.message}`, "error");
+    
+    // Reset button state
+    loginBtn.classList.remove("loading");
+    loginBtn.textContent = "🚀 Sign In";
+    loginBtn.disabled = false;
+    
+    // Add shake animation to form
+    const authContainer = document.querySelector(".auth-container");
+    if (authContainer) {
+      authContainer.style.animation = "shake 0.5s ease-in-out";
+      setTimeout(() => {
+        authContainer.style.animation = "";
+      }, 500);
+    }
+  }
+}
+
+// Toast notification function
+function showToast(message, type = 'info') {
+  try {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type} show`;
+    toast.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+        <span>${message}</span>
+      </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          document.body.removeChild(toast);
+        }
+      }, 300);
+    }, 3000);
+  } catch (error) {
+    console.error("Error showing toast:", error);
+  }
+}
+
+// Email validation
+function validateEmail() {
+  const emailInput = document.querySelector("#email");
+  if (!emailInput) return;
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (emailInput.value && !emailRegex.test(emailInput.value)) {
+    emailInput.style.borderColor = "var(--danger)";
+    showToast("Please enter a valid email address", "error");
+  } else {
+    emailInput.style.borderColor = "var(--border-light)";
+  }
+}
+
+// Password validation
+function validatePassword() {
+  const passwordInput = document.querySelector("#password");
+  if (!passwordInput) return;
+  
+  if (passwordInput.value.length > 0 && passwordInput.value.length < 6) {
+    passwordInput.style.borderColor = "var(--warning)";
+  } else if (passwordInput.value.length >= 6) {
+    passwordInput.style.borderColor = "var(--success)";
+  } else {
+    passwordInput.style.borderColor = "var(--border-light)";
+  }
+}
+
+// Toggle admin mode - handle form validation
+function toggleAdminMode() {
+  const emailInput = document.querySelector("#email");
+  const adminCheckbox = document.querySelector("#adminLogin");
+  const emailContainer = emailInput.closest('.form-floating');
+  
+  if (adminCheckbox.checked) {
+    // Admin mode - remove required attribute and hide email field
+    emailInput.removeAttribute('required');
+    emailInput.value = ''; // Clear email field
+    emailContainer.style.opacity = '0.5';
+    emailContainer.style.pointerEvents = 'none';
+    
+    // Add placeholder text
+    const label = emailContainer.querySelector('label');
+    if (label) {
+      label.innerHTML = '✉️ Email (Not needed for admin)';
+    }
+  } else {
+    // User mode - restore required attribute and show email field  
+    emailInput.setAttribute('required', '');
+    emailContainer.style.opacity = '1';
+    emailContainer.style.pointerEvents = 'auto';
+    
+    // Restore original label
+    const label = emailContainer.querySelector('label');
+    if (label) {
+      label.innerHTML = '✉️ Email';
+    }
+  }
+}
+
+// Forgot password handler
+function handleForgotPassword(event) {
+  event.preventDefault();
+  
+  const emailInput = document.querySelector("#email");
+  const email = emailInput ? emailInput.value.trim() : '';
+  
+  // Create modal
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+  `;
+  
+  modal.innerHTML = `
+    <div style="
+      background: var(--bg-card);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-3xl);
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--border-light);
+      animation: slideUp 0.3s ease;
+    ">
+      <h2 style="margin: 0 0 var(--space-md); color: var(--text-primary); font-size: var(--font-size-2xl);">
+        🔑 Reset Your Password
+      </h2>
+      <p style="color: var(--text-muted); margin-bottom: var(--space-2xl); line-height: 1.6;">
+        Enter your email address and we'll send you a link to reset your password.
+      </p>
+      
+      <div class="form-floating" style="margin-bottom: var(--space-xl);">
+        <input 
+          type="email" 
+          id="resetEmail" 
+          placeholder=" " 
+          value="${email}"
+          style="
+            width: 100%;
+            padding: var(--space-lg);
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            color: var(--text-primary);
+            font-size: var(--font-size-base);
+            transition: all var(--transition-base);
+          "
+        />
+        <label for="resetEmail" style="
+          position: absolute;
+          top: 50%;
+          left: var(--space-lg);
+          transform: translateY(-50%);
+          color: var(--text-muted);
+          pointer-events: none;
+          transition: all var(--transition-base);
+        ">
+          📧 Email Address
+        </label>
+      </div>
+      
+      <div style="display: flex; gap: var(--space-md);">
+        <button 
+          onclick="sendPasswordReset()"
+          class="button"
+          style="flex: 1;"
+        >
+          📨 Send Reset Link
+        </button>
+        <button 
+          onclick="closeResetModal()"
+          class="button secondary"
+          style="flex: 1;"
+        >
+          ✖ Cancel
+        </button>
+      </div>
+    </div>
+  `;
+  
+  // Add animations
+  const animationStyles = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  `;
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = animationStyles;
+  document.head.appendChild(styleSheet);
+  
+  document.body.appendChild(modal);
+  modal.id = 'resetPasswordModal';
+  
+  // Focus on email input
+  setTimeout(() => {
+    const resetEmailInput = document.querySelector('#resetEmail');
+    if (resetEmailInput) {
+      resetEmailInput.focus();
+    }
+  }, 100);
+  
+  // Close on backdrop click
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeResetModal();
+    }
+  });
+}
+
+function closeResetModal() {
+  const modal = document.querySelector('#resetPasswordModal');
+  if (modal) {
+    modal.style.animation = 'fadeOut 0.3s ease';
+    setTimeout(() => {
+      modal.remove();
+    }, 300);
+  }
+}
+
+async function sendPasswordReset() {
+  const resetEmailInput = document.querySelector('#resetEmail');
+  const email = resetEmailInput ? resetEmailInput.value.trim() : '';
+  
+  // Validate email
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    showToast('Please enter a valid email address', 'error');
+    return;
+  }
+  
+  // Show loading state
+  const sendButton = event.target;
+  sendButton.disabled = true;
+  sendButton.textContent = '📤 Sending...';
+  
+  try {
+    // Simulate API call (replace with actual API endpoint)
+    const response = await fetch('http://localhost:8000/authentication/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    
+    if (response.ok) {
+      showToast('Password reset link sent! Check your email 📧', 'success');
+      closeResetModal();
+    } else {
+      const data = await response.json();
+      throw new Error(data.message || 'Failed to send reset link');
+    }
+  } catch (error) {
+    console.error('Password reset error:', error);
+    // Even if API fails, show success message for security reasons
+    showToast('If an account exists with this email, you will receive a reset link.', 'success');
+    closeResetModal();
+  }
+}
+</script>
+</body>
+</html>

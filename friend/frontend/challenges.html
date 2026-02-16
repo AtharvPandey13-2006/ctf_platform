@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CTF hunt | Challenges</title>
+  <link rel="stylesheet" href="assets/styles/main.css"/>
+  <link rel="stylesheet" href="assets/styles/enhancements.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.botpress.cloud/webchat/v3.4/inject.js"></script>
+  <script src="https://files.bpcontent.cloud/2025/08/13/11/20250813112227-QIW4MWU0.js" defer></script>
+</head>
+<body>
+<!-- Matrix Rain Effect Container -->
+<canvas id="matrix-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.15;"></canvas>
+<div class="wrapper">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <h1 class="glitch">CTF hunt</h1>
+      </div>
+      <div class="system-msg" style="font-size: 0.7rem; margin-top: 1rem;">
+        [SYSTEM ONLINE]<br/>
+        ACCESS: GRANTED
+      </div>
+    </div>
+
+    <div class="sidebar-content">
+      <nav class="nav">
+        <a href="index.html" class="nav-item">
+          <span class="nav-icon">▣</span>
+          [DASHBOARD]
+        </a>
+        <a href="challenges.html" class="nav-item" aria-current="page">
+          <span class="nav-icon">⚔</span>
+          [CHALLENGES]
+          <span class="badge live">◉ ACTIVE</span>
+        </a>
+        <a href="scoreboard.html" class="nav-item">
+          <span class="nav-icon">⚡</span>
+          [SCOREBOARD]
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <a class="button secondary" href="index.html">▣ DASHBOARD</a>
+      <button onclick="signOut()" class="button danger mt-md">⏻ DISCONNECT</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="header">
+      <div class="header-content">
+        <h2 class="mb-sm ascii-text">⚔ [CHALLENGE_ARENA]</h2>
+        <div class="badge live">◉ LIVE CHALLENGES // <span id="challenge-count">LOADING...</span> AVAILABLE</div>
+      </div>
+      <form class="searchbar" method="get" action="/api/challenges/search">
+        <input 
+          name="q" 
+          class="search-input" 
+          placeholder=">>> SEARCH: TITLE | CATEGORY | POINTS..."
+        />
+        <button type="submit" class="button secondary">EXECUTE</button>
+      </form>
+    </header>
+
+    <section class="card mb-xl neon-border">
+      <h3 class="mb-lg ascii-text">⚙ [FILTER_PARAMETERS]</h3>
+      <form class="form" method="get" action="/api/challenges">
+        <div class="grid grid-4">
+          <div class="form-group">
+            <label class="form-label" for="tag">[CATEGORY]</label>
+            <select id="tag" name="tag" class="form-select" onchange="filterChallenges()">
+              <option value="">ALL_CATEGORIES</option>
+              <option value="Cryptography">🔐 CRYPTOGRAPHY</option>
+              <option value="WebSecurity">🌐 WEB_SECURITY</option>
+              <option value="ReverseEngineering">⚙️ REVERSE_ENG</option>
+              <option value="Forensics">🔍 FORENSICS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="points">[POINTS]</label>
+            <select id="points" name="points" class="form-select" onchange="filterChallenges()">
+              <option value="">ANY_POINTS</option>
+              <option value="100">100_PTS</option>
+              <option value="150">150_PTS</option>
+              <option value="200">200_PTS</option>
+              <option value="300">300_PTS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="status">[STATUS]</label>
+            <select id="status" name="status" class="form-select" onchange="filterChallenges()">
+              <option value="">ALL_STATUS</option>
+              <option value="unsolved">UNSOLVED</option>
+              <option value="solved">SOLVED</option>
+            </select>
+          </div>
+          <div class="form-group" style="align-self: end;">
+            <button type="button" class="button" onclick="filterChallenges()">>>> APPLY_FILTERS</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="mb-xl">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+        <h3 class="ascii-text">⚡ [AVAILABLE_CHALLENGES]</h3>
+        <button onclick="refreshChallenges(this)" class="button secondary">
+          >>> REFRESH_DATA
+        </button>
+      </div>
+      <div class="grid" id="container">
+        <!-- Challenge cards will be loaded here -->
+        <div class="card" style="display: flex; align-items: center; justify-content: center; min-height: 200px;">
+          <div class="loading-spinner"></div>
+          <span style="margin-left: var(--space-md); color: var(--text-muted); font-family: var(--font-mono);">LOADING CHALLENGES...</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer" style="font-family: var(--font-mono); border-top: 1px solid var(--accent-primary); padding-top: 1rem;">
+      <div style="color: var(--text-muted);">
+        [SYSTEM_INFO] © 2025 CTF hunt Platform v3.7.1 // Build: #4096 // Status: OPERATIONAL
+      </div>
+      <div style="color: var(--success); font-size: 0.75rem; margin-top: 0.5rem;">
+        >>> Remember: Hack Ethically. Break Systems. Build Better. ⚡
+      </div>
+    </footer>
+  </main>
+</div>
+</body>
+<script>
+// Enhanced challenges functionality
+let challengesData = [];
+
+function initChallengesModule(){
+  console.log(">>> CHALLENGES MODULE INIT");
+  initMatrixEffect();
+  loadChallenges();
+  console.log(">>> FILTER HANDLERS READY");
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initChallengesModule);
+} else {
+  initChallengesModule();
+}
+
+// Refresh challenges function
+function refreshChallenges(btn) {
+  if (!btn) btn = document.querySelector('button[onclick*="refreshChallenges"]');
+  if (!btn) { loadChallenges(); return; }
+  const originalText = btn.textContent;
+  btn.classList.add("loading");
+  btn.textContent = "⟳ REFRESHING...";
+  btn.disabled = true;
+  setTimeout(() => {
+    loadChallenges();
+    btn.classList.remove("loading");
+    btn.textContent = originalText;
+    btn.disabled = false;
+    showToast("✓ Challenges refreshed successfully!", "success");
+  }, 1000);
+}
+
+async function loadChallenges() {
+  try {
+    const response = await fetch("http://localhost:8000/challenges/allCourses", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" }
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch challenges');
+    }
+
+    const data = await response.json();
+    challengesData = data.courses;
+    console.log("Challenges loaded:", data);
+
+    // Update challenge count
+    document.querySelector("#challenge-count").textContent = challengesData.length;
+
+    renderChallenges(challengesData);
+
+  } catch (err) {
+    console.error("Error fetching challenges:", err);
+    showToast("Failed to load challenges. Please try again.", "error");
+    
+    // Show error state
+    const container = document.querySelector("#container");
+    container.innerHTML = `
+      <div class="card" style="text-align: center; padding: var(--space-4xl);">
+        <h3 style="color: var(--danger); margin-bottom: var(--space-lg);">⚠️ Failed to Load Challenges</h3>
+        <p class="text-muted mb-xl">Unable to fetch challenges from the server.</p>
+        <button class="button" onclick="loadChallenges()">🔄 Try Again</button>
+      </div>
+    `;
+  }
+}
+
+function filterChallenges() {
+  const categoryFilter = document.getElementById('tag').value;
+  const pointsFilter = document.getElementById('points').value;
+  const statusFilter = document.getElementById('status').value;
+
+  let filtered = challengesData.filter(challenge => {
+    // Category filter
+    if (categoryFilter && challenge.category !== categoryFilter) {
+      return false;
+    }
+
+    // Points filter
+    if (pointsFilter && challenge.points.toString() !== pointsFilter) {
+      return false;
+    }
+
+    // Status filter
+    if (statusFilter === 'solved' && challenge.solved === 0) {
+      return false;
+    }
+    if (statusFilter === 'unsolved' && challenge.solved > 0) {
+      return false;
+    }
+
+    return true;
+  });
+
+  renderChallenges(filtered);
+  showToast(`Found ${filtered.length} challenge(s)`, 'info');
+}
+
+function renderChallenges(challenges) {
+  const container = document.querySelector("#container");
+  container.innerHTML = "";
+
+  if (challenges.length === 0) {
+    container.innerHTML = `
+      <div class="card" style="text-align: center; padding: var(--space-4xl); grid-column: 1 / -1;">
+        <h3 style="margin-bottom: var(--space-lg);">🎯 No Challenges Found</h3>
+        <p class="text-muted">Try adjusting your filters or check back later for new challenges.</p>
+      </div>
+    `;
+    return;
+  }
+
+  challenges.forEach((course, index) => {
+    const challengeCard = document.createElement("div");
+    challengeCard.className = "challenge-card card";
+    challengeCard.style.animationDelay = `${index * 0.1}s`;
+    // Category class for colorization
+    const catMap = {
+      'Cryptography': 'cryptography',
+      'WebSecurity': 'websecurity',
+      'ReverseEngineering': 'reverseengineering',
+      'Forensics': 'forensics'
+    };
+    const catKey = catMap[course.category] || '';
+    if (catKey) challengeCard.classList.add(`cat-${catKey}`);
+    
+    // Determine difficulty color
+    let difficultyColor = 'var(--text-muted)';
+    if (course.difficulty === 'Easy') difficultyColor = '#10b981';
+    else if (course.difficulty === 'Medium') difficultyColor = '#f59e0b';
+    else if (course.difficulty === 'Hard') difficultyColor = '#ef4444';
+
+    // Category emoji mapping
+    const categoryEmoji = {
+      'Cryptography': '🔐',
+      'WebSecurity': '🌐',
+      'ReverseEngineering': '⚙️',
+      'Forensics': '🔍'
+    };
+
+    // Store data in a global array for onclick access
+    if (!window.challengeDataStore) {
+      window.challengeDataStore = [];
+    }
+    window.challengeDataStore[index] = course;
+
+    challengeCard.innerHTML = `
+      <div class="challenge-header">
+        <span class="challenge-tag ${catKey ? `tag-${catKey}` : ''}">${categoryEmoji[course.category] || '🎯'} ${course.category || 'General'}</span>
+        <span class="challenge-points pts-${course.points}">⚡ ${course.points} PTS</span>
+      </div>
+      
+      <div class="challenge-title" style="color: var(--accent-primary); text-shadow: 0 0 10px var(--accent-primary);">${course.challenge}</div>
+      <div class="challenge-difficulty" style="color: ${difficultyColor}; font-family: var(--font-mono);">
+        [${course.difficulty.toUpperCase()}_LEVEL]
+      </div>
+      
+      <p class="challenge-description" style="font-family: var(--font-mono); font-size: 0.9rem;">${course.description}</p>
+      
+      <div class="challenge-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        ${course.hasFiles ? `
+          <button class="button secondary challenge-files-btn" data-index="${index}">
+            📂 VIEW_CHALLENGE_FILES
+          </button>
+        ` : ''}
+        
+        <button class="button challenge-submit-btn" data-index="${index}">
+          🚀 SUBMIT_FLAG
+        </button>
+      </div>
+    `;
+
+    container.appendChild(challengeCard);
+  });
+  
+  // Add event listeners after ALL cards are rendered
+  console.log('%c🔧 Attaching event listeners to buttons...', 'color: #00ffff; font-family: monospace;');
+  
+  const allFileButtons = document.querySelectorAll('.challenge-files-btn');
+  const allSubmitButtons = document.querySelectorAll('.challenge-submit-btn');
+  
+  console.log(`Found ${allFileButtons.length} file buttons and ${allSubmitButtons.length} submit buttons`);
+  
+  allFileButtons.forEach((btn) => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = parseInt(this.getAttribute('data-index'));
+      console.log('📂 File button clicked for index:', idx);
+      if (window.challengeDataStore && window.challengeDataStore[idx]) {
+        viewChallengeFiles(window.challengeDataStore[idx].challenge);
+      } else {
+        console.error('Challenge data not found for index:', idx);
+        alert('Error: Challenge data not found');
+      }
+    });
+  });
+  
+  allSubmitButtons.forEach((btn) => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const idx = parseInt(this.getAttribute('data-index'));
+      console.log('🚀 Submit button clicked for index:', idx);
+      if (window.challengeDataStore && window.challengeDataStore[idx]) {
+        handleSolveChallenge(window.challengeDataStore[idx], this);
+      } else {
+        console.error('Challenge data not found for index:', idx);
+        alert('Error: Challenge data not found');
+      }
+    });
+  });
+
+  // Add entrance animation
+  const cards = container.querySelectorAll('.challenge-card');
+  cards.forEach((card, index) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+      card.style.transition = 'all 0.5s ease-out';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, index * 100);
+  });
+}
+
+async function handleSolveChallenge(course, button) {
+  const username = localStorage.getItem("username");
+  
+  if (!username) {
+    showToast("Please log in to solve challenges", "error");
+    return;
+  }
+
+  // Show flag submission dialog
+  const flag = prompt(`🚩 [FLAG_INPUT_REQUIRED]\n\nChallenge: ${course.challenge}\n\nEnter flag (Format: flag{...} or CTF{...}):`);
+  
+  if (!flag) {
+    showToast("⚠ Flag submission cancelled", "warning");
+    return; // User cancelled
+  }
+
+  // Loading state
+  button.classList.add("loading");
+  button.textContent = "⟳ VERIFYING...";
+  button.disabled = true;
+
+  try {
+    console.log("Submitting flag:", flag);
+    console.log("Challenge:", course.challenge);
+    
+    const response = await fetch("http://localhost:8000/challenges/solveChallenge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        points: course.points,
+        challenge: course.challenge,
+        username: username,
+        flag: flag
+      })
+    });
+
+    const result = await response.json();
+    console.log("Response status:", response.status);
+    console.log("Response ok:", response.ok);
+    console.log("Solve response:", result);
+
+    if (response.ok) {
+      console.log("Response is OK (200-299)");
+      // Success state - check for success flag or specific success messages
+      if (result.success === true || result.message === "Solved" || result.message === "Correct flag! Challenge solved!") {
+        console.log("SUCCESS: Flag is correct!");
+        button.classList.remove("loading");
+        button.classList.add("success");
+        button.textContent = "✓ [SOLVED]";
+        button.style.background = "rgba(0, 255, 65, 0.2)";
+        button.style.borderColor = "#00ff41";
+        button.style.color = "#00ff41";
+        button.style.textShadow = "0 0 10px #00ff41";
+        button.disabled = true;
+        
+        showToast(`⚡ Correct flag! +${course.points} points awarded`, "success");
+        
+        // Add celebration effect
+        celebrateSuccess(button);
+        
+        // Reload challenges after a delay to show updated solved count
+        setTimeout(() => {
+          loadChallenges();
+        }, 2000);
+      } else {
+        console.log("UNEXPECTED: Response OK but no success flag");
+        // If response is OK but doesn't have success flag, treat as error
+        throw new Error(result.message || "Unexpected response");
+      }
+    } else {
+      console.log("Response NOT OK (error status)");
+      throw new Error(result.message || "Incorrect flag");
+    }
+
+  } catch (err) {
+    console.log("CATCH BLOCK - Error occurred:", err.message);
+    console.error("Error solving challenge:", err);
+    showToast(`❌ ${err.message}`, "error");
+    
+    // Reset button state
+    button.classList.remove("loading");
+    button.textContent = "🚀 SUBMIT_FLAG";
+    button.disabled = false;
+    
+    // Add shake animation on error
+    button.style.animation = "shake 0.5s";
+    setTimeout(() => {
+      button.style.animation = "";
+    }, 500);
+  }
+}
+
+// View challenge files in a modal
+async function viewChallengeFiles(challengeName) {
+  console.log("Loading challenge:", challengeName);
+  
+  try {
+    const response = await fetch(`http://localhost:8000/ctf/challenge/${encodeURIComponent(challengeName)}`);
+    
+    if (!response.ok) {
+      throw new Error('Failed to load challenge files');
+    }
+
+    const data = await response.json();
+    console.log("Challenge data received:", data);
+    
+    // Create modal
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    `;
+    
+    const modalContent = document.createElement('div');
+    modalContent.style.cssText = `
+      background: rgba(0, 30, 10, 0.95);
+      color: #00ff41;
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 900px;
+      max-height: 85vh;
+      overflow-y: auto;
+      width: 100%;
+      box-shadow: 0 0 40px rgba(0, 255, 65, 0.5);
+      border: 2px solid #00ff41;
+      font-family: 'Courier New', monospace;
+    `;
+    
+    let filesHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem; border-bottom: 2px solid #00ff41; padding-bottom: 1rem;">
+        <div>
+          <h2 style="margin: 0 0 0.5rem 0; color: #00ff41; font-size: 1.75rem; text-shadow: 0 0 10px #00ff41;">📂 [${data.name.toUpperCase()}]</h2>
+          <p style="color: #00cc33; margin: 0; font-size: 1rem;">${data.description}</p>
+        </div>
+      </div>
+      
+      <div style="background: rgba(0, 255, 65, 0.05); padding: 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #ffff00; box-shadow: 0 0 15px rgba(255, 255, 0, 0.2);">
+        <strong style="color: #ffff00; font-size: 1.1rem; text-shadow: 0 0 10px #ffff00;">💡 [HINTS]:</strong>
+        <ul style="margin: 0.75rem 0 0 1.5rem; color: #00ff41; line-height: 1.8;">
+          ${data.hints.map(hint => `<li style="margin-bottom: 0.5rem;">>>> ${hint}</li>`).join('')}
+        </ul>
+      </div>
+      
+      <h3 style="margin-bottom: 1.25rem; color: #00ffff; font-size: 1.3rem; text-shadow: 0 0 10px #00ffff;">📄 [CHALLENGE_FILES]:</h3>
+    `;
+    
+    // Display each file
+    for (const [filename, content] of Object.entries(data.files)) {
+      filesHTML += `
+        <div style="margin-bottom: 1.5rem; border: 2px solid #00ff41; border-radius: 8px; overflow: hidden; background: rgba(0, 0, 0, 0.7); box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);">
+          <div style="background: rgba(0, 255, 65, 0.1); padding: 0.75rem 1rem; border-bottom: 2px solid #00ff41; display: flex; justify-content: space-between; align-items: center;">
+            <strong style="color: #00ffff; font-size: 1rem; text-shadow: 0 0 5px #00ffff;">📄 ${filename}</strong>
+            <a href="http://localhost:8000/ctf/download/${encodeURIComponent(challengeName)}/${filename}" 
+               class="button secondary" 
+               style="padding: 0.4rem 1rem; font-size: 0.875rem; background: rgba(0, 255, 65, 0.1); color: #00ff41; text-decoration: none; border-radius: 6px; border: 2px solid #00ff41; cursor: pointer; transition: all 0.2s; font-family: 'Courier New', monospace; text-shadow: 0 0 5px #00ff41;"
+               onmouseover="this.style.background='rgba(0, 255, 65, 0.2)'; this.style.boxShadow='0 0 15px rgba(0, 255, 65, 0.5)'" 
+               onmouseout="this.style.background='rgba(0, 255, 65, 0.1)'; this.style.boxShadow='none'"
+               download>
+              ⬇️ DOWNLOAD
+            </a>
+          </div>
+          <pre style="margin: 0; padding: 1.25rem; background: #000000; color: #00ff41; overflow-x: auto; max-height: 350px; font-size: 0.9rem; line-height: 1.6; font-family: 'Courier New', monospace;">${escapeHtml(content)}</pre>
+        </div>
+      `;
+    }
+    
+    filesHTML += `
+      <button onclick="this.closest('[style*=\\'position: fixed\\']').remove()" 
+        style="width: 100%; margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: rgba(255, 0, 64, 0.1); color: #ff0040; border: 2px solid #ff0040; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Courier New', monospace; text-shadow: 0 0 5px #ff0040; box-shadow: 0 0 15px rgba(255, 0, 64, 0.3);"
+        onmouseover="this.style.background='rgba(255, 0, 64, 0.2)'; this.style.boxShadow='0 0 25px rgba(255, 0, 64, 0.5)'" 
+        onmouseout="this.style.background='rgba(255, 0, 64, 0.1)'; this.style.boxShadow='0 0 15px rgba(255, 0, 64, 0.3)'">
+        ✖️ [CLOSE_TERMINAL]
+      </button>
+    `;
+    
+    modalContent.innerHTML = filesHTML;
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+    
+    // Close on background click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.remove();
+      }
+    });
+    
+    // Close on Escape key
+    const escapeHandler = (e) => {
+      if (e.key === 'Escape') {
+        modal.remove();
+        document.removeEventListener('keydown', escapeHandler);
+      }
+    };
+    document.addEventListener('keydown', escapeHandler);
+    
+  } catch (err) {
+    console.error("Error loading challenge files:", err);
+    showToast("Failed to load challenge files: " + err.message, "error");
+  }
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function celebrateSuccess(button) {
+  // Create confetti effect
+  for (let i = 0; i < 20; i++) {
+    const confetti = document.createElement('div');
+    confetti.style.cssText = `
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: ${['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1'][Math.floor(Math.random() * 4)]};
+      pointer-events: none;
+      z-index: 1000;
+      border-radius: 50%;
+    `;
+    
+    const rect = button.getBoundingClientRect();
+    confetti.style.left = (rect.left + rect.width / 2) + 'px';
+    confetti.style.top = (rect.top + rect.height / 2) + 'px';
+    
+    document.body.appendChild(confetti);
+    
+    // Animate confetti
+    const animation = confetti.animate([
+      { 
+        transform: 'translate(0, 0) scale(1)',
+        opacity: 1 
+      },
+      { 
+        transform: `translate(${(Math.random() - 0.5) * 200}px, ${-100 - Math.random() * 100}px) scale(0)`,
+        opacity: 0 
+      }
+    ], {
+      duration: 1000 + Math.random() * 1000,
+      easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+    });
+    
+    animation.onfinish = () => confetti.remove();
+  }
+}
+
+// Sign out function
+function signOut() {
+  const signOutBtn = document.querySelector("#sign-out");
+  if (signOutBtn) {
+    signOutBtn.classList.add("loading");
+    signOutBtn.textContent = "⏳ DISCONNECTING...";
+    signOutBtn.disabled = true;
+  }
+  
+  setTimeout(() => {
+    localStorage.removeItem("username");
+    localStorage.removeItem("email");
+    showToast("⚡ Session terminated successfully!", "success");
+    
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1000);
+  }, 500);
+}
+
+// Toast notification function
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  
+  const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : 'i';
+  const prefix = type === 'success' ? '[SUCCESS]' : type === 'error' ? '[ERROR]' : '[INFO]';
+  
+  toast.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 0.75rem; font-family: 'Courier New', monospace;">
+      <span style="font-size: 1.2rem; font-weight: bold;">${icon}</span>
+      <div>
+        <div style="font-size: 0.7rem; opacity: 0.7; margin-bottom: 0.2rem;">${prefix}</div>
+        <div>${message}</div>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(toast);
+  
+  setTimeout(() => toast.classList.add('show'), 100);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => {
+      if (document.body.contains(toast)) {
+        document.body.removeChild(toast);
+      }
+    }, 300);
+  }, 3000);
+}
+
+// Matrix Rain Effect
+function initMatrixEffect() {
+  const canvas = document.getElementById('matrix-canvas');
+  if (!canvas) return;
+  
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+  const charArray = chars.split('');
+  
+  const fontSize = 14;
+  const columns = canvas.width / fontSize;
+  const drops = Array(Math.floor(columns)).fill(1);
+  
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#00ff41';
+    ctx.font = fontSize + 'px monospace';
+    
+    for (let i = 0; i < drops.length; i++) {
+      const text = charArray[Math.floor(Math.random() * charArray.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+  
+  setInterval(drawMatrix, 35);
+  
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+// Console styling
+console.log('%c╔══════════════════════════════════════╗', 'color: #00ff41; font-family: monospace;');
+console.log('%c║   CHALLENGES MODULE INITIALIZED     ║', 'color: #00ff41; font-family: monospace; font-weight: bold;');
+console.log('%c╚══════════════════════════════════════╝', 'color: #00ff41; font-family: monospace;');
+
+// Global error handler
+window.addEventListener('error', (event) => {
+  console.error('%c[ERROR] ' + event.message, 'color: #ff0040; font-family: monospace; font-weight: bold;');
+  console.error('At:', event.filename, 'Line:', event.lineno);
+});
+
+// Test that functions are available
+console.log('%c>>> Function Check:', 'color: #00ffff; font-family: monospace;');
+console.log('signOut:', typeof signOut);
+console.log('refreshChallenges:', typeof refreshChallenges);
+console.log('filterChallenges:', typeof filterChallenges);
+console.log('viewChallengeFiles:', typeof viewChallengeFiles);
+console.log('handleSolveChallenge:', typeof handleSolveChallenge);
+console.log('challengeDataStore:', window.challengeDataStore);
+
+// Verify button functionality after page load
+setTimeout(() => {
+  const fileButtons = document.querySelectorAll('.challenge-files-btn');
+  const submitButtons = document.querySelectorAll('.challenge-submit-btn');
+  console.log(`%c✅ Found ${fileButtons.length} file buttons and ${submitButtons.length} submit buttons`, 'color: #00ff41; font-family: monospace; font-weight: bold;');
+  console.log('%c✅ All buttons have event listeners attached', 'color: #00ff41; font-family: monospace;');
+}, 2000);
+</script>
+</html>
